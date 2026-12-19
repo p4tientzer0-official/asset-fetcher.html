@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUPE 503 — Asset Fetcher &amp; Auto-Renamer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 90px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+    .badge.need { border-color: var(--warn); color: #fde68a; }
+    .badge.ready { border-color: var(--success); color: #86efac; }
+    main {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .panel.active { display: block; }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input[type="text"], input[type="password"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    input[type="text"], input[type="password"] { flex: 1; min-width: 200px; }
+    button {
+      background: var(--accent-dark);
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    button.success {
+      background: #15803d;
+      border-color: var(--success);
+    }
+    button.danger {
+      background: #991b1b;
+      border-color: var(--danger);
+    }
+    .giphy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .giphy-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .giphy-card:hover { border-color: var(--accent); }
+    .giphy-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+    .giphy-card .cap {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 10px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .slot-card {
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .slot-card.missing {
+      border-color: var(--warn);
+    }
+    .slot-card.done-batch1 {
+      border-style: solid;
+      border-color: #334155;
+      opacity: 0.85;
+    }
+    .slot-card.filled {
+      border-style: solid;
+      border-color: var(--success);
+      opacity: 1;
+    }
+    .slot-card.dragover {
+      border-color: var(--accent);
+      background: #0c4a6e44;
+    }
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .slot-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pill.missing { background: #78350f; color: #fde68a; }
+    .pill.batch1 { background: #1e293b; color: #94a3b8; }
+    .pill.queued { background: #14532d; color: #86efac; }
+    .pill.over { background: #7f1d1d; color: #fecaca; }
+    .preview-box img {
+      width: 100%;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .preview-box audio {
+      width: 100%;
+      height: 32px;
+    }
+    .slot-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .slot-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    .slot-actions button, .file-label {
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .file-label {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      display: inline-block;
+    }
+    .file-label input { display: none; }
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      z-index: 60;
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-msg {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>CUPE 503 — Asset Fetcher &amp; Auto-Renamer</h1>
+        <div class="subtitle">Combined GIPHY Search + Local Dropzone • Preserves real extensions • GitHub-ready ZIP export</div>
+      </div>
+      <div class="stats">
+        <span class="badge need" id="missingCountBadge">Missing: 34 slots</span>
+        <span class="badge ready" id="queuedCountBadge">Queued for ZIP: 0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="giphy">1. GIPHY API Search</button>
+      <button class="tab-btn" data-tab="dropzone">2. Local Dropzone &amp; Slot Queue</button>
+    </div>
+
+    <!-- TAB 1: GIPHY SEARCH -->
+    <section id="tab-giphy" class="panel active">
+      <div class="row">
+        <input type="password" id="apiKeyInput" placeholder="Paste your free GIPHY API Key (saved locally in browser)" />
+        <button id="saveKeyBtn" class="secondary">Save Key</button>
+      </div>
+      <div class="row">
+        <select id="targetVisualSlot" aria-label="Target visual slot"></select>
+        <input type="text" id="giphyQuery" placeholder="Search GIFs (e.g., alarm clock, error alert, victory dance)..." />
+        <button id="searchGiphyBtn">Search GIPHY</button>
+      </div>
+      <p class="hint">
+        Tip: Click any GIF below to download it into the selected slot with its exact GitHub filename (<code>memes/pX-Y.gif</code>).
+        Files over <strong>3 MB</strong> are flagged automatically.
+      </p>
+      <div id="giphyStatus" class="status-msg" style="margin-top:8px;"></div>
+      <div id="giphyResults" class="giphy-grid"></div>
+    </section>
+
+    <!-- TAB 2: LOCAL DROPZONE & QUEUE -->
+    <section id="tab-dropzone" class="panel">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong>Dropzone Controls</strong>
+          <div class="hint">Drag &amp; drop any <code>.gif</code>, <code>.webp</code>, <code>.png</code>, <code>.jpg</code>, or <code>.mp3</code> file directly onto a slot card—or tap <strong>Choose File</strong>.</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button id="toggleMissingBtn" class="secondary">Filter: Show All</button>
+          <button id="clearQueuedBtn" class="danger">Clear Queued</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>Audio Slots (<code>sounds/</code> — 4 missing)</h2>
+      </div>
+      <div id="audioGrid" class="slot-grid"></div>
+
+      <div class="section-title">
+        <h2>Visual Slots (<code>memes/</code> — 30 missing: p5-1 to p10-5)</h2>
+      </div>
+      <div id="visualGrid" class="slot-grid"></div>
+    </section>
+  </main>
+
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <div class="status-msg" id="globalStatus">Ready. Missing slots are outlined in amber.</div>
+      <div class="row" style="margin:0;">
+        <button id="downloadZipBtn" class="success" disabled>Download GitHub ZIP (0 files)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AUDIO_SLOTS = [
+      { id: "p1-money", label: "p1-money", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
+      { id: "p2-retro", label: "p2-retro", status: "missing", hint: "STILL NEEDED — retro chime/beep" },
+      { id: "p3-husky", label: "p3-husky", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
+      { id: "p4-1up", label: "p4-1up", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
+      { id: "p5-alarm", label: "p5-alarm", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
+      { id: "p6-alert", label: "p6-alert", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
+      { id: "p7-scratch", label: "p7-scratch", status: "missing", hint: "STILL NEEDED — record scratch" },
+      { id: "p8-bruh", label: "p8-bruh", status: "missing", hint: "STILL NEEDED — bruh sound" },
+      { id: "p9-ring", label: "p9-ring", status: "missing", hint: "STILL NEEDED — phone/bell ring" },
+      { id: "p10-levelup", label: "p10-levelup", status: "batch1", hint: "Done in Batch 1 (.mp3)" }
+    ];
+
+    const VISUAL_SLOTS = [];
+    for (let p = 1; p <= 10; p++) {
+      for (let i = 1; i <= 5; i++) {
+        const id = `p${p}-${i}`;
+        const isBatch1 = p <= 4;
+        VISUAL_SLOTS.push({
+          id,
+          label: id,
+          status: isBatch1 ? "batch1" : "missing",
+          hint: isBatch1 ? "Done in Batch 1 (.webp)" : `STILL NEEDED — Priority ${p} visual #${i}`
+        });
+      }
+    }
+
+    const PRIORITY_SEARCH_HINTS = {
+      1: "money payday celebration",
+      2: "retro arcade game",
+      3: "husky dog confused",
+      4: "level up power up 1up",
+      5: "alarm clock urgent wake up",
+      6: "warning alert error",
+      7: "record scratch stop",
+      8: "bruh facepalm disappointed",
+      9: "phone ringing call",
+      10: "mission passed victory"
+    };
+
+    const queuedFiles = {}; // { slotId: { folder, baseName, ext, filename, blob, url, size } }
+    let showMissingOnly = false;
+    const MAX_VISUAL_BYTES = 3 * 1024 * 1024; // 3 MB
+
+    // Helpers
+    function formatKB(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      return Math.round(bytes / 1024) + " KB";
+    }
+
+    function getExtension(filename, fallbackExt) {
+      const m = (filename || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+      return m ? m[1] : fallbackExt;
+    }
+
+    function setGlobalStatus(msg) {
+      document.getElementById("globalStatus").textContent = msg;
+    }
+
+    function updateCounters() {
+      const totalQueued = Object.keys(queuedFiles).length;
+      const missingAudio = AUDIO_SLOTS.filter(s => s.status === "missing" && !queuedFiles[s.id]).length;
+      const missingVisual = VISUAL_SLOTS.filter(s => s.status === "missing" && !queuedFiles[s.id]).length;
+      document.getElementById("missingCountBadge").textContent = `Missing: ${missingAudio + missingVisual} slots`;
+      document.getElementById("queuedCountBadge").textContent = `Queued for ZIP: ${totalQueued}`;
+      const zipBtn = document.getElementById("downloadZipBtn");
+      zipBtn.disabled = totalQueued === 0;
+      zipBtn.textContent = `Download GitHub ZIP (${totalQueued} file${totalQueued === 1 ? "" : "s"})`;
+    }
+
+    function assignFileToSlot(slotId, folder, blob, originalName, fallbackExt) {
+      const ext = getExtension(originalName, fallbackExt).toLowerCase();
+      const safeBase = slotId.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+      const filename = `${safeBase}.${ext}`;
+      if (queuedFiles[slotId]?.url) URL.revokeObjectURL(queuedFiles[slotId].url);
+      const url = URL.createObjectURL(blob);
+      queuedFiles[slotId] = { folder, baseName: safeBase, ext, filename, blob, url, size: blob.size };
+      setGlobalStatus(`Queued ${folder}/${filename} (${formatKB(blob.size)})`);
+      renderGrids();
+      updateCounters();
+    }
+
+    function removeSlotFile(slotId) {
+      if (queuedFiles[slotId]?.url) URL.revokeObjectURL(queuedFiles[slotId].url);
+      delete queuedFiles[slotId];
+      renderGrids();
+      updateCounters();
+    }
+
+    function buildSlotCard(slot, folder, acceptAttr, fallbackExt) {
+      const q = queuedFiles[slot.id];
+      const card = document.createElement("div");
+      card.className = "slot-card " + (q ? "filled" : (slot.status === "missing" ? "missing" : "done-batch1"));
+
+      const isOverLimit = q && folder === "memes" && q.size > MAX_VISUAL_BYTES;
+      const pillHtml = q
+        ? (isOverLimit ? `<span class="pill over">&gt;3 MB</span>` : `<span class="pill queued">Queued</span>`)
+        : (slot.status === "missing"
+            ? `<span class="pill missing">Missing</span>`
+            : `<span class="pill batch1">Batch 1</span>`);
+
+      card.innerHTML = `
+        <div class="slot-top">
+          <span class="slot-name">${q ? q.filename : slot.label}</span>
+          ${pillHtml}
+        </div>
+        <div class="slot-meta">${q ? `${folder}/${q.filename} • ${formatKB(q.size)}` : slot.hint}</div>
+        <div class="preview-box"></div>
+        <div class="slot-actions">
+          <label class="file-label">
+            Choose File
+            <input type="file" accept="${acceptAttr}" />
+          </label>
+          ${q ? `<button class="danger remove-btn" type="button">Remove</button>` : ""}
+        </div>
+      `;
+
+      if (q) {
+        const preview = card.querySelector(".preview-box");
+        if (folder === "memes") {
+          const img = document.createElement("img");
+          img.src = q.url;
+          img.alt = q.filename;
+          preview.appendChild(img);
+        } else {
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.src = q.url;
+          preview.appendChild(audio);
+        }
+        card.querySelector(".remove-btn").addEventListener("click", () => removeSlotFile(slot.id));
+      }
+
+      const fileInput = card.querySelector('input[type="file"]');
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) assignFileToSlot(slot.id, folder, file, file.name, fallbackExt);
+      });
+
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        card.classList.add("dragover");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("dragover"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        if (file) assignFileToSlot(slot.id, folder, file, file.name, fallbackExt);
+      });
+
+      return card;
+    }
+
+    function renderGrids() {
+      const audioGrid = document.getElementById("audioGrid");
+      const visualGrid = document.getElementById("visualGrid");
+      audioGrid.innerHTML = "";
+      visualGrid.innerHTML = "";
+
+      AUDIO_SLOTS
+        .filter(s => !showMissingOnly || s.status === "missing" || queuedFiles[s.id])
+        .forEach(s => audioGrid.appendChild(buildSlotCard(s, "sounds", "audio/*,.mp3,.wav,.ogg", "mp3")));
+
+      VISUAL_SLOTS
+        .filter(s => !showMissingOnly || s.status === "missing" || queuedFiles[s.id])
+        .forEach(s => visualGrid.appendChild(buildSlotCard(s, "memes", "image/*,.gif,.webp,.png,.jpg,.jpeg", "webp")));
+    }
+
+    // Populate GIPHY target slot dropdown
+    const targetSelect = document.getElementById("targetVisualSlot");
+    VISUAL_SLOTS.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.status === "missing" ? `${s.id} (MISSING)` : `${s.id} (Batch 1)`;
+      targetSelect.appendChild(opt);
+    });
+    targetSelect.value = "p5-1";
+    document.getElementById("giphyQuery").value = PRIORITY_SEARCH_HINTS[5];
+
+    targetSelect.addEventListener("change", () => {
+      const pNum = parseInt(targetSelect.value.split("-")[0].replace("p", ""), 10);
+      if (PRIORITY_SEARCH_HINTS[pNum]) {
+        document.getElementById("giphyQuery").value = PRIORITY_SEARCH_HINTS[pNum];
+      }
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // API Key storage
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    apiKeyInput.value = localStorage.getItem("cupe503_giphy_key") || "";
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      localStorage.setItem("cupe503_giphy_key", apiKeyInput.value.trim());
+      setGlobalStatus("GIPHY API key saved locally in this browser.");
+    });
+
+    // GIPHY Search
+    document.getElementById("searchGiphyBtn").addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      const q = document.getElementById("giphyQuery").value.trim();
+      const statusEl = document.getElementById("giphyStatus");
+      const resultsEl = document.getElementById("giphyResults");
+      resultsEl.innerHTML = "";
+
+      if (!key) {
+        statusEl.textContent = "Enter your free GIPHY API key first (or switch to Tab 2 to drag & drop local files).";
+        return;
+      }
+      if (!q) {
+        statusEl.textContent = "Enter a search term.";
+        return;
+      }
+
+      statusEl.textContent = "Searching GIPHY...";
+      try {
+        const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=16&rating=pg-13`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (!resp.ok || !Array.isArray(data.data)) {
+          statusEl.textContent = "GIPHY API error — check your API key and try again.";
+          return;
+        }
+        if (data.data.length === 0) {
+          statusEl.textContent = "No GIFs found for that query.";
+          return;
+        }
+        statusEl.textContent = `Showing ${data.data.length} results. Click any GIF to assign it to ${targetSelect.value}.`;
+        data.data.forEach(item => {
+          const previewUrl = item.images?.fixed_width?.url || item.images?.original?.url;
+          const fullUrl = item.images?.downsized_medium?.url || item.images?.original?.url || previewUrl;
+          const card = document.createElement("div");
+          card.className = "giphy-card";
+          card.innerHTML = `<img src="${previewUrl}" alt="${item.title || "GIF"}" loading="lazy" /><div class="cap">${item.title || "GIF"}</div>`;
+          card.addEventListener("click", async () => {
+            const slotId = targetSelect.value;
+            statusEl.textContent = `Downloading GIF into ${slotId}...`;
+            try {
+              const gifResp = await fetch(fullUrl);
+              const blob = await gifResp.blob();
+              assignFileToSlot(slotId, "memes", blob, `${slotId}.gif`, "gif");
+              statusEl.textContent = `Saved into ${slotId}.gif (${formatKB(blob.size)})! Switch to Tab 2 to review or export ZIP.`;
+              // Auto-advance dropdown to next missing visual slot
+              const nextMissing = VISUAL_SLOTS.find(s => s.status === "missing" && !queuedFiles[s.id]);
+              if (nextMissing) targetSelect.value = nextMissing.id;
+            } catch (err) {
+              statusEl.textContent = "Download failed (browser CORS or network error).";
+            }
+          });
+          resultsEl.appendChild(card);
+        });
+      } catch (err) {
+        statusEl.textContent = "Could not reach GIPHY API. Check your connection.";
+      }
+    });
+
+    // Dropzone controls
+    document.getElementById("toggleMissingBtn").addEventListener("click", (e) => {
+      showMissingOnly = !showMissingOnly;
+      e.target.textContent = showMissingOnly ? "Filter: Missing Only" : "Filter: Show All";
+      renderGrids();
+    });
+
+    document.getElementById("clearQueuedBtn").addEventListener("click", () => {
+      Object.keys(queuedFiles).forEach(removeSlotFile);
+      setGlobalStatus("Cleared all queued files.");
+    });
+
+    // Export GitHub ZIP
+    document.getElementById("downloadZipBtn").addEventListener("click", async () => {
+      const entries = Object.values(queuedFiles);
+      if (entries.length === 0) return;
+      setGlobalStatus("Building GitHub ZIP...");
+      const zip = new JSZip();
+      entries.forEach(item => {
+        zip.folder(item.folder).file(item.filename, item.blob);
+      });
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = "cupe503-assets-github.zip";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      setGlobalStatus(`Downloaded cupe503-assets-github.zip with ${entries.length} file(s).`);
+    });
+
+    // Initial render
+    renderGrids();
+    updateCounters();
+  </script>
+</body>
+</html>
