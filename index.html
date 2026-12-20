@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Media Assets Fetcher — CUPE 503 Priority Check-In</title>
+  <title>Media Assets Fetcher — CUPE 503 Priority Check-In (Step 2 Missing Checklist)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -19,6 +19,7 @@
       --success: #22c55e;
       --success-bg: rgba(34, 197, 94, 0.14);
       --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
       --radius: 12px;
     }
     * { box-sizing: border-box; }
@@ -31,7 +32,7 @@
       padding: 16px;
     }
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
     }
     header {
@@ -76,7 +77,7 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -124,6 +125,72 @@
       color: #f1f5f9;
     }
     .muted { color: var(--muted); font-size: 0.88rem; }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .checklist-group {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .checklist-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--selected);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      transition: all 0.12s ease;
+    }
+    .checklist-item.visual-gap { border-left-color: var(--danger); background: var(--danger-bg); }
+    .checklist-item.done {
+      border-left-color: var(--success);
+      opacity: 0.62;
+    }
+    .checklist-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1 1 320px;
+    }
+    .checklist-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+    .checklist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .recycle-note {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 6px 0 10px;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+    }
     .search-guide-box {
       background: rgba(15, 23, 42, 0.75);
       border: 1px solid var(--accent);
@@ -260,6 +327,7 @@
     .badge-selected { background: var(--selected); color: #0f172a; }
     .badge-added { background: var(--success); color: #052e16; }
     .badge-repo { background: var(--accent); color: #0f172a; }
+    .badge-gap { background: var(--danger); color: #fff; }
     .confirm-bar {
       background: var(--surface-2);
       border: 2px solid var(--selected);
@@ -281,11 +349,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .btn {
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       border: none;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
@@ -359,19 +427,53 @@
 <body>
   <div class="container">
     <header>
-      <h1>Media Assets Fetcher</h1>
-      <p>CUPE 503 Priority Check-In — Two-Step <strong>Select &rarr; Enter / Confirm</strong> helper with built-in <strong>What to Search For</strong> prompts for Visual Memes (WEBP/GIF) &amp; Audio Sounds (MP3).</p>
-      <div class="rule-pill">Auto-naming format: p{rank}-{slot}-{descriptive-slug}.{ext} &nbsp;|&nbsp; e.g. p2-1-banging-bell.mp3</div>
+      <h1>Media Assets Fetcher — Missing Checklist Edition</h1>
+      <p>CUPE 503 Priority Check-In — Step 2 update with your live <strong>24 Missing Audio Gaps</strong> + <strong>1 Open Visual Slot (<code>p10-5</code>)</strong>, targeted search terms, and two-step <strong>Select &rarr; Enter / Confirm</strong> renaming.</p>
+      <div class="rule-pill">Auto-naming format: p{rank}-{slot}-{descriptive-slug}.{ext} &nbsp;|&nbsp; Active Audit: 26/50 Sounds &bull; p10-5 Visual Open</div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('audio', this)">🔊 Audio Assets (MP3 Sounds)</button>
+      <button class="tab-btn active" onclick="switchTab('missing', this)">✅ Missing Checklist (<span id="missing-remaining">25</span>)</button>
+      <button class="tab-btn" onclick="switchTab('audio', this)">🔊 Audio Assets (MP3 Sounds)</button>
       <button class="tab-btn" onclick="switchTab('visual', this)">🖼️ Visual Assets (Memes &amp; GIFs)</button>
       <button class="tab-btn" onclick="switchTab('manifest', this)">📋 Confirmed Queue &amp; Export (<span id="queue-count">0</span>)</button>
     </div>
 
-    <!-- PRIORITY SELECTOR (SHARED) -->
-    <div class="controls">
+    <!-- MISSING CHECKLIST PANEL -->
+    <section id="panel-missing" class="panel active">
+      <div class="card">
+        <h2>Step 2: Exact Missing Visual &amp; Audio Checklist (from Dec 20 Drive Audit)</h2>
+        <p class="muted">Check items off as you grab them (saved automatically in your browser). Click <strong>Use in Fetcher</strong> on any gap to jump straight to the right tab with the priority, slot #, and exact search term pre-loaded.</p>
+
+        <div class="stats-bar">
+          <div class="stat-box">
+            <div class="stat-label">Active Audio in Drive</div>
+            <div class="stat-value">26 / 50</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Audio Gaps Remaining</div>
+            <div class="stat-value" id="stat-audio-gaps">24</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Open Visual Slot</div>
+            <div class="stat-value" style="color:var(--danger);">1 (p10-5)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Rejected Drafts Candidates</div>
+            <div class="stat-value">8 MP3s</div>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <button type="button" class="btn btn-secondary" onclick="resetChecklist()">Reset Checkmarks</button>
+        </div>
+
+        <div id="missing-checklist-container"></div>
+      </div>
+    </section>
+
+    <!-- SHARED PRIORITY SELECTOR (shown on Audio & Visual tabs) -->
+    <div class="controls" id="shared-controls" style="display:none;">
       <label for="priority-select"><strong>Priority:</strong></label>
       <select id="priority-select" onchange="onPriorityChange()"></select>
 
@@ -382,15 +484,15 @@
     </div>
 
     <!-- AUDIO PANEL -->
-    <section id="panel-audio" class="panel active">
+    <section id="panel-audio" class="panel">
       <div class="card">
-        <h2>Step 1: What Sound to Search For &amp; Download (.mp3 / .wav)</h2>
+        <h2>What Sound to Search For &amp; Download (.mp3 / .wav)</h2>
         <p class="muted">Tap any sound idea chip below to copy it and update the search links. Then drop your downloaded MP3s, preview them, and press <strong>Enter / Confirm &amp; Add</strong>.</p>
 
         <div class="search-guide-box">
           <div class="search-guide-title">🔍 Exact Sound Search Term to Type</div>
           <div class="search-term-row">
-            <div class="search-term-box" id="audio-search-text">cash register money</div>
+            <div class="search-term-box" id="audio-search-text">cash register cha ching</div>
             <button type="button" class="btn btn-primary" onclick="copyText(document.getElementById('audio-search-text').textContent, 'Copied sound search term!')">📋 Copy Term</button>
           </div>
           <div class="muted" style="font-size:0.8rem;">Tap a quick sound idea to switch the search phrase:</div>
@@ -407,12 +509,11 @@
 
         <div class="staging-grid" id="audio-staging-grid"></div>
 
-        <!-- TWO-STEP CONFIRM BAR -->
         <div class="confirm-bar" id="audio-confirm-bar">
           <strong>Selected Audio — Confirm to Add:</strong>
           <div style="margin-top:6px;">Target filename for <code>sounds/</code>: <span class="filename-preview" id="audio-preview-name"></span></div>
           <div class="confirm-row">
-            <input type="text" id="audio-slug-input" placeholder="e.g. banging-bell" oninput="updateConfirmPreviews()" />
+            <input type="text" id="audio-slug-input" placeholder="e.g. sponge-foghorn-alarm" oninput="updateConfirmPreviews()" />
             <button type="button" class="btn btn-enter" onclick="confirmSelected('audio')">↵ Enter / Confirm &amp; Add</button>
             <button type="button" class="btn btn-primary" onclick="downloadSelected('audio')">⬇ Download Renamed</button>
             <button type="button" class="btn btn-secondary" onclick="clearSelection('audio')">Cancel</button>
@@ -421,8 +522,8 @@
       </div>
 
       <div class="card">
-        <h2>Existing Repo <code>sounds/</code> Inventory</h2>
-        <p class="muted">Already confirmed in your GitHub <code>cupe503-priority-checkin/sounds/</code> folder:</p>
+        <h2>Existing Repo &amp; Drive <code>sounds/</code> Inventory (26 Files)</h2>
+        <p class="muted">6 original repo sounds + 20 newly uploaded clips already in your Drive <code>Audio Assets/</code> folder:</p>
         <div id="existing-sounds-list" class="links-row"></div>
       </div>
     </section>
@@ -430,13 +531,13 @@
     <!-- VISUAL PANEL -->
     <section id="panel-visual" class="panel">
       <div class="card">
-        <h2>Step 1: What Visual Meme to Search For (.webp / .gif)</h2>
-        <p class="muted">Clicking a meme card <strong>selects</strong> it (gold highlight). It will <strong>not</strong> auto-add or skip ahead until you tap <strong>Enter / Confirm &amp; Add</strong> (or press the <code>Enter</code> key).</p>
+        <h2>What Visual Meme to Search For (.gif / .webp)</h2>
+        <p class="muted">Clicking a meme card <strong>selects</strong> it (gold highlight). It will <strong>not</strong> auto-add until you tap <strong>Enter / Confirm &amp; Add</strong> (or press the <code>Enter</code> key).</p>
 
         <div class="search-guide-box">
           <div class="search-guide-title">🔍 Exact Visual Meme Search Term to Type</div>
           <div class="search-term-row">
-            <div class="search-term-box" id="visual-search-text">mr krabs money payday</div>
+            <div class="search-term-box" id="visual-search-text">horse race finish line victory gif</div>
             <button type="button" class="btn btn-primary" onclick="copyText(document.getElementById('visual-search-text').textContent, 'Copied visual search term!')">📋 Copy Term</button>
           </div>
           <div class="muted" style="font-size:0.8rem;">Tap a quick visual idea to switch the search phrase:</div>
@@ -446,19 +547,18 @@
         <div class="links-row" id="visual-search-links"></div>
 
         <div class="drop-zone" id="visual-drop-zone" onclick="document.getElementById('visual-file-input').click()">
-          <strong>Tap or drop .webp / .gif files here</strong><br />
+          <strong>Tap or drop .gif / .webp files here</strong><br />
           <span class="muted">The original filename is automatically converted into a lowercase hyphenated slug.</span>
           <input type="file" id="visual-file-input" accept=".webp,.gif,.png,.jpg,.jpeg,image/*" multiple hidden onchange="handleVisualFiles(this.files)" />
         </div>
 
         <div class="staging-grid" id="visual-staging-grid"></div>
 
-        <!-- TWO-STEP CONFIRM BAR -->
         <div class="confirm-bar" id="visual-confirm-bar">
           <strong>Selected Visual — Confirm to Add:</strong>
           <div style="margin-top:6px;">Target filename for <code>memes/</code>: <span class="filename-preview" id="visual-preview-name"></span></div>
           <div class="confirm-row">
-            <input type="text" id="visual-slug-input" placeholder="e.g. dramatic-husky-no" oninput="updateConfirmPreviews()" />
+            <input type="text" id="visual-slug-input" placeholder="e.g. horse-race-finish-victory" oninput="updateConfirmPreviews()" />
             <button type="button" class="btn btn-enter" onclick="confirmSelected('visual')">↵ Enter / Confirm &amp; Add</button>
             <button type="button" class="btn btn-primary" onclick="downloadSelected('visual')">⬇ Download Renamed</button>
             <button type="button" class="btn btn-secondary" onclick="clearSelection('visual')">Cancel</button>
@@ -491,84 +591,135 @@
   <script>
     const PRIORITIES = [
       {
-        id: "p1", rank: 1, title: "Ottawa Living-Wage Floor ($24.50+/hr)",
+        id: "p1", rank: 1, title: "Living-Wage Floor ($24.50+/hr)",
         imgQuery: "mr krabs money payday",
         imgIdeas: ["mr krabs money payday", "show me the money", "payday unicorn"],
-        sndQuery: "cash register money",
-        sndIdeas: ["cash register money", "cha ching", "here comes the money", "coin drop"]
+        sndQuery: "cash register cha ching",
+        sndIdeas: ["cash register cha ching", "coin jackpot slot drop", "crickets empty wallet", "payday hype sting"]
       },
       {
-        id: "p2", rank: 2, title: "Fair Scaling & Step-Raise Catch-Up",
+        id: "p2", rank: 2, title: "100% Retroactive Pay (Apr 1, 2026)",
         imgQuery: "waiting skeleton 84 years math",
         imgIdeas: ["waiting skeleton", "it has been 84 years", "math calculating"],
-        sndQuery: "gta mission passed respect",
-        sndIdeas: ["gta mission passed respect", "level up retro", "jeopardy thinking", "windows xp startup"]
+        sndQuery: "jeopardy thinking music",
+        sndIdeas: ["jeopardy thinking music", "ticking clock waiting", "vhs tape rewind", "elevator hold music"]
       },
       {
-        id: "p3", rank: 3, title: "Stop Short-Staffing & Unsafe Ratios",
+        id: "p3", rank: 3, title: "Physio, Chiro, Massage & Mental Health",
         imgQuery: "dramatic husky no this is fine",
         imgIdeas: ["dramatic husky no", "this is fine dog", "stressed office worker"],
-        sndQuery: "dramatic husky screaming",
-        sndIdeas: ["dramatic husky screaming", "oh no no no laugh", "violin sad", "panic alarm"]
+        sndQuery: "zen spa chime",
+        sndIdeas: ["zen spa chime", "back crack chiropractic", "sigh of relief", "wellness ding calm"]
       },
       {
-        id: "p4", rank: 4, title: "Paid Sick Days & Mental Health",
+        id: "p4", rank: 4, title: "Part-Time Paid Sick Days & Benefits",
         imgQuery: "sick dog blanket snoopy",
         imgIdeas: ["sick dog blanket", "snoopy sick", "spongebob breathe"],
-        sndQuery: "mario 1up heal",
-        sndIdeas: ["mario 1up heal", "minecraft eating", "sneeze cartoon", "healing chime"]
+        sndQuery: "sad trombone wah wah",
+        sndIdeas: ["sad trombone wah wah", "windows xp shutdown", "cartoon sneeze cough", "hospital monitor beep"]
       },
       {
-        id: "p5", rank: 5, title: "11-12 Hr Rest / End Clopenings",
-        imgQuery: "alarm clock foghorn tired",
-        imgIdeas: ["alarm clock slamming", "spongebob foghorn alarm", "tired minion"],
-        sndQuery: "alarm clock foghorn siren",
-        sndIdeas: ["alarm clock foghorn", "iphone alarm", "banging bell", "rooster crowing"]
+        id: "p5", rank: 5, title: "11-12 Hr Rest Between Shifts",
+        imgQuery: "spongebob foghorn alarm",
+        imgIdeas: ["spongebob foghorn alarm", "minion alarm running", "slamming alarm clock"],
+        sndQuery: "spongebob foghorn alarm",
+        sndIdeas: ["spongebob foghorn alarm", "minion bee do alarm", "ship horn blare", "frantic alarm panic"]
       },
       {
         id: "p6", rank: 6, title: "Reactive Animal Safety & $250 Boots",
         imgQuery: "warning red flag siren danger",
-        imgIdeas: ["red warning triangle", "red flag waving", "dog wearing boots"],
-        sndQuery: "danger alert siren",
-        sndIdeas: ["danger alert siren", "metal gear alert", "error buzz", "emergency klaxon"]
+        imgIdeas: ["red warning triangle", "red flag waving", "alert condition red"],
+        sndQuery: "spongebob danger siren",
+        sndIdeas: ["spongebob danger siren", "wrong answer buzzer", "red alert klaxon", "submarine dive horn"]
       },
       {
-        id: "p7", rank: 7, title: "WSIB / No Short-Term Doctor Notes",
+        id: "p7", rank: 7, title: "WSIB Top-Up & No Doctor Notes",
         imgQuery: "record scratch music stops",
         imgIdeas: ["dj record scratch", "stop the music", "monopoly music stops"],
-        sndQuery: "record scratch stop",
-        sndIdeas: ["record scratch", "stop the music", "brake screech", "bruh sound"]
+        sndQuery: "dj needle drop vinyl halt",
+        sndIdeas: ["dj needle drop vinyl", "record scratch hard stop", "music stop sting", "tape stop rewind"]
       },
       {
-        id: "p8", rank: 8, title: "Immediate 1.5x Overtime / Cut 2-Hr Buffer",
-        imgQuery: "wait a minute math aint mathin",
-        imgIdeas: ["wait a minute squint", "math aint mathin", "gordon ramsay exasperated"],
-        sndQuery: "wait a minute what",
-        sndIdeas: ["wait a minute", "what bottom text", "confused huh", "crowd laughing"]
+        id: "p8", rank: 8, title: "Immediate 1.5x OT (Cut 2-Hr Buffer)",
+        imgQuery: "dr evil skeptical wait a minute",
+        imgIdeas: ["dr evil skeptical", "wait a minute squint", "gordon ramsay exasperated"],
+        sndQuery: "dr evil laugh skeptical",
+        sndIdeas: ["bruh sound effect", "dr evil laugh", "wait a minute what", "skeptical sting"]
       },
       {
-        id: "p9", rank: 9, title: "Evening & Weekend Shift Differentials",
-        imgQuery: "phone ringing rotary flip phone",
-        imgIdeas: ["rotary telephone ringing", "flip phone ringing", "man on phone stunned"],
-        sndQuery: "old telephone ring",
-        sndIdeas: ["old telephone ring", "rotary phone bell", "nokia ringtone", "discord ping"]
+        id: "p9", rank: 9, title: "Evening (KE) & Weekend Differentials",
+        imgQuery: "two people on phone gif",
+        imgIdeas: ["two people on phone", "rotary phone ringing", "flip phone ringing"],
+        sndQuery: "classic phone ring",
+        sndIdeas: ["classic phone ring", "call connect chime", "phone hang up click", "old landline ring"]
       },
       {
-        id: "p10", rank: 10, title: "Faster PT Step Raises / Holiday Pay / $600 HSA",
-        imgQuery: "mission passed victory screech",
-        imgIdeas: ["gta mission passed", "spongebob victory screech", "kronk mission accomplished"],
+        id: "p10", rank: 10, title: "Step Raises, Holiday Pay & $600 HSA",
+        imgQuery: "horse race finish line victory gif",
+        imgIdeas: ["horse race finish line victory", "mission passed celebration", "confetti trophy win", "level up victory dance"],
         sndQuery: "gta mission passed victory screech",
-        sndIdeas: ["gta mission passed", "victory screech spongebob", "fanfare trumpet", "level up complete"]
+        sndIdeas: ["gta mission passed", "victory screech spongebob", "fanfare trumpet", "horse race fanfare"]
       }
     ];
 
+    const MISSING_ITEMS = [
+      // Open Visual Slot
+      {
+        id: "vis-p10-5", kind: "visual", priority: "p10", slot: 5,
+        label: "p10-5 (OPEN VISUAL SLOT — .gif)",
+        desc: "Needs a 5th unique celebratory / finish-line / horse-race GIF to pair with already-uploaded p10-horse-race-fanfare.mp3 (distinct from archived duplicate p10-5-spongebob-victory-screech-duplicate.gif).",
+        search: "horse race finish line victory gif"
+      },
+      // p1 (4 missing audio)
+      { id: "aud-p1-2", kind: "audio", priority: "p1", slot: 2, label: "p1 slot 2 — Cash Register", desc: "Classic cha-ching cash register sound.", search: "cash register cha ching" },
+      { id: "aud-p1-3", kind: "audio", priority: "p1", slot: 3, label: "p1 slot 3 — Coin Jackpot", desc: "Slot drop / coin jackpot payout sting.", search: "coin jackpot slot drop" },
+      { id: "aud-p1-4", kind: "audio", priority: "p1", slot: 4, label: "p1 slot 4 — Empty Wallet", desc: "Crickets chirping for empty wallet meme.", search: "crickets chirping awkward" },
+      { id: "aud-p1-5", kind: "audio", priority: "p1", slot: 5, label: "p1 slot 5 — Payday Hype", desc: "Short upbeat payday / cash sting.", search: "here comes the money" },
+      // p2 (4 missing audio)
+      { id: "aud-p2-2", kind: "audio", priority: "p2", slot: 2, label: "p2 slot 2 — Waiting / Hold Music", desc: "Elevator or Jeopardy thinking music (waiting since Apr 1).", search: "jeopardy thinking music" },
+      { id: "aud-p2-3", kind: "audio", priority: "p2", slot: 3, label: "p2 slot 3 — Ticking Clock", desc: "Slow ticking clock for waiting skeleton / 84 years.", search: "ticking clock waiting" },
+      { id: "aud-p2-4", kind: "audio", priority: "p2", slot: 4, label: "p2 slot 4 — Tape Rewind", desc: "VHS / cassette rewind back to April 1, 2026.", search: "vhs tape rewind" },
+      { id: "aud-p2-5", kind: "audio", priority: "p2", slot: 5, label: "p2 slot 5 — Dramatic Slow Wait", desc: "Dramatic slow wait / sigh sting.", search: "elevator hold music" },
+      // p3 (4 missing audio)
+      { id: "aud-p3-2", kind: "audio", priority: "p3", slot: 2, label: "p3 slot 2 — Zen / Spa Chime", desc: "Calm spa chime or meditation bowl.", search: "zen spa chime" },
+      { id: "aud-p3-3", kind: "audio", priority: "p3", slot: 3, label: "p3 slot 3 — Chiro Back Crack", desc: "Crisp comic back-crack sound effect.", search: "back crack chiropractic" },
+      { id: "aud-p3-4", kind: "audio", priority: "p3", slot: 4, label: "p3 slot 4 — Sigh of Relief", desc: "Big exhale / sigh of relief.", search: "big sigh of relief" },
+      { id: "aud-p3-5", kind: "audio", priority: "p3", slot: 5, label: "p3 slot 5 — Wellness Ding", desc: "Warm calm chime / wellness refresh.", search: "wellness ding calm" },
+      // p4 (4 missing audio)
+      { id: "aud-p4-2", kind: "audio", priority: "p4", slot: 2, label: "p4 slot 2 — Sneeze / Cough Sting", desc: "Cartoon sneeze or dramatic cough.", search: "cartoon sneeze sound" },
+      { id: "aud-p4-3", kind: "audio", priority: "p4", slot: 3, label: "p4 slot 3 — Power-Down Shutdown", desc: "Exhausted shutdown sound (e.g. Windows XP shutdown).", search: "windows xp shutdown" },
+      { id: "aud-p4-4", kind: "audio", priority: "p4", slot: 4, label: "p4 slot 4 — Sad Trombone", desc: "Classic wah-wah sad trombone.", search: "sad trombone wah wah" },
+      { id: "aud-p4-5", kind: "audio", priority: "p4", slot: 5, label: "p4 slot 5 — Monitor / Thermometer Beep", desc: "Short thermometer or heart monitor beep.", search: "thermometer beep sound" },
+      // p5 (2 missing audio)
+      { id: "aud-p5-4", kind: "audio", priority: "p5", slot: 4, label: "p5-4 — Minion Alarm Running", desc: "For p5-4-minion-alarm-running.gif (frantic alarm / bee-do).", search: "minion bee do alarm" },
+      { id: "aud-p5-5", kind: "audio", priority: "p5", slot: 5, label: "p5-5 — SpongeBob Foghorn Alarm", desc: "For p5-5-spongebob-foghorn-alarm.gif (loud ship horn blare).", search: "spongebob foghorn alarm" },
+      // p6 (3 missing audio)
+      { id: "aud-p6-3", kind: "audio", priority: "p6", slot: 3, label: "p6-3 — SpongeBob Danger Siren", desc: "For p6-3-spongebob-danger-siren.gif.", search: "spongebob danger siren" },
+      { id: "aud-p6-4", kind: "audio", priority: "p6", slot: 4, label: "p6-4 — Red Flag Warning Buzzer", desc: "For p6-4-red-flag-waving.gif (wrong-answer buzzer).", search: "wrong answer buzzer" },
+      { id: "aud-p6-5", kind: "audio", priority: "p6", slot: 5, label: "p6-5 — Alert Condition Red", desc: "For p6-5-alert-condition-red.gif (Red Alert klaxon).", search: "red alert klaxon" },
+      // p7 (1 missing audio; note p7-bruh misfiled from p8)
+      { id: "aud-p7-5", kind: "audio", priority: "p7", slot: 5, label: "p7-5 — Busilicious Music Stops", desc: "For p7-5-busilicious-music-stops.gif (DJ needle drop / hard vinyl halt). Note: p7-bruh-sound-effect.mp3 belongs on p8-4.", search: "dj needle drop vinyl" },
+      // p8 (1 missing audio if not using p7-bruh)
+      { id: "aud-p8-4", kind: "audio", priority: "p8", slot: 4, label: "p8-4 — Dr. Evil Skeptical", desc: "For p8-4-dr-evil-skeptical.gif (can also be filled directly by moving p7-bruh-sound-effect.mp3 here).", search: "dr evil laugh skeptical" },
+      // p9 (1 missing audio)
+      { id: "aud-p9-5", kind: "audio", priority: "p9", slot: 5, label: "p9-5 — Two People On Phone", desc: "For p9-5-two-people-on-phone.gif (classic phone ring / call-connect chime).", search: "classic phone ring" }
+    ];
+
+    const RECYCLE_NOTES = {
+      p1: "Rejected Drafts candidates: money_2_YTFv3XP.mp3, mr-krabs-hydraulic-press-money.mp3 (reviving these drops p1 missing count from 4 to 2).",
+      p2: "Rejected Drafts candidates: jeopardy-final-jeopardy-thinking-music.mp3, elevator_2jN6tnc.mp3 (reviving these drops p2 missing count from 4 to 2).",
+      p3: "Rejected Drafts candidates: cartoon-snoring-sound-effect.mp3, wow-sound-effect_Y6Hm9LY.mp3.",
+      p4: "Rejected Drafts candidates: sadtrombone.swf.mp3, clean-windows-xp-shutdown-sound.mp3 (reviving these drops p4 missing count from 4 to 2)."
+    };
+
     const EXISTING_SOUNDS = [
-      "p1-money.mp3",
-      "p3-husky.mp3",
-      "p4-1up.mp3",
-      "p5-alarm.mp3",
-      "p6-alert.mp3",
-      "p10-levelup.mp3"
+      "p1-money.mp3", "p2-mario-level-up.mp3", "p3-husky.mp3", "p4-1up.mp3",
+      "p5-alarm.mp3", "p5-rooster-crowing.mp3", "p5-tokyo-cop-siren.mp3",
+      "p6-alert.mp3", "p6-metal-gear-alert.mp3",
+      "p7-record-scratch.mp3", "p7-tape-stop.mp3", "p7-car-brake-screech.mp3", "p7-bruh-sound-effect.mp3",
+      "p8-what-meme-boom.mp3", "p8-confused-huh.mp3", "p8-im-sorry-what.mp3", "p8-crowd-laughing.mp3",
+      "p9-discord-ping.mp3", "p9-glass-crystal-ding.mp3", "p9-nokia-ringtone-vibration.mp3", "p9-rotary-phone-dialing.mp3",
+      "p10-levelup.mp3", "p10-fanfare-trumpet.mp3", "p10-gta-mission-complete.mp3", "p10-horse-race-fanfare.mp3", "p10-spongebob-victory-screech.mp3"
     ];
 
     const state = {
@@ -578,7 +729,8 @@
       selectedAudioId: null,
       activeAudioQuery: "",
       activeVisualQuery: "",
-      queue: []
+      queue: [],
+      checked: JSON.parse(localStorage.getItem("cupe503_missing_checked") || "{}")
     };
 
     function slugify(str) {
@@ -604,8 +756,7 @@
     function buildTargetName(slug, ext) {
       const p = getCurrentPriority();
       const slot = Math.max(1, parseInt(document.getElementById("slot-input").value, 10) || 1);
-      const clean = slugify(slug);
-      return `${p.id}-${slot}-${clean}.${ext}`;
+      return `${p.id}-${slot}-${slugify(slug)}.${ext}`;
     }
 
     function init() {
@@ -613,24 +764,103 @@
       sel.innerHTML = PRIORITIES.map(p => `<option value="${p.id}">Rank #${p.rank} (${p.id}) — ${p.title}</option>`).join("");
 
       const existing = document.getElementById("existing-sounds-list");
-      existing.innerHTML = EXISTING_SOUNDS.map(f => `<span class="badge badge-repo" style="font-size:0.8rem;padding:5px 10px;text-transform:none;">sounds/${f}</span>`).join("");
+      existing.innerHTML = EXISTING_SOUNDS.map(f => `<span class="badge badge-repo" style="font-size:0.78rem;padding:4px 9px;text-transform:none;">sounds/${f}</span>`).join("");
 
       onPriorityChange();
+      renderChecklist();
       setupDropZone("visual-drop-zone", handleVisualFiles);
       setupDropZone("audio-drop-zone", handleAudioFiles);
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") {
           const isVisual = document.getElementById("panel-visual").classList.contains("active");
+          const isAudio = document.getElementById("panel-audio").classList.contains("active");
           if (isVisual && state.selectedVisualId) {
             e.preventDefault();
             confirmSelected("visual");
-          } else if (!isVisual && document.getElementById("panel-audio").classList.contains("active") && state.selectedAudioId) {
+          } else if (isAudio && state.selectedAudioId) {
             e.preventDefault();
             confirmSelected("audio");
           }
         }
       });
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("missing-checklist-container");
+      const groups = ["p10", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"];
+      let remaining = 0;
+      let audioRemaining = 0;
+
+      container.innerHTML = groups.map(pid => {
+        const items = MISSING_ITEMS.filter(i => i.priority === pid);
+        const pInfo = PRIORITIES.find(p => p.id === pid);
+        const recycle = RECYCLE_NOTES[pid] ? `<div class="recycle-note">♻️ <strong>${RECYCLE_NOTES[pid]}</strong></div>` : "";
+        const rows = items.map(item => {
+          const isDone = !!state.checked[item.id];
+          if (!isDone) {
+            remaining++;
+            if (item.kind === "audio") audioRemaining++;
+          }
+          const cls = ["checklist-item", item.kind === "visual" ? "visual-gap" : "", isDone ? "done" : ""].join(" ");
+          return `
+            <div class="${cls}">
+              <div class="checklist-left">
+                <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleCheck('${item.id}')" />
+                <div>
+                  <span class="badge ${item.kind === "visual" ? "badge-gap" : "badge-selected"}">${item.kind === "visual" ? "VISUAL GIF GAP" : "AUDIO MP3 GAP"}</span>
+                  <div style="font-weight:700;font-size:0.93rem;">${item.label}</div>
+                  <div class="muted" style="font-size:0.83rem;">${item.desc}</div>
+                  <div style="font-family:monospace;font-size:0.82rem;color:#fde047;margin-top:3px;">Search: "${item.search}"</div>
+                </div>
+              </div>
+              <div class="checklist-actions">
+                <button type="button" class="btn btn-secondary" onclick="copyText('${item.search.replace(/'/g, "\\'")}', 'Copied search term!')">📋 Copy</button>
+                <button type="button" class="btn btn-primary" onclick="loadGapInFetcher('${item.kind}','${item.priority}',${item.slot},'${item.search.replace(/'/g, "\\'")}')">Use in Fetcher &rarr;</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="checklist-group">
+            <h3 style="margin:0 0 6px;font-size:1rem;color:var(--accent);">${pid.toUpperCase()} — ${pInfo.title}</h3>
+            ${recycle}
+            ${rows}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("missing-remaining").textContent = remaining;
+      document.getElementById("stat-audio-gaps").textContent = audioRemaining;
+    }
+
+    function toggleCheck(id) {
+      state.checked[id] = !state.checked[id];
+      localStorage.setItem("cupe503_missing_checked", JSON.stringify(state.checked));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      state.checked = {};
+      localStorage.removeItem("cupe503_missing_checked");
+      renderChecklist();
+      showToast("Checklist reset");
+    }
+
+    function loadGapInFetcher(kind, priorityId, slot, search) {
+      document.getElementById("priority-select").value = priorityId;
+      document.getElementById("slot-input").value = slot;
+      onPriorityChange();
+      if (kind === "audio") {
+        setAudioQuery(search, true);
+        const btn = document.querySelector(".tab-btn:nth-child(2)");
+        switchTab("audio", btn);
+      } else {
+        setVisualQuery(search, true);
+        const btn = document.querySelector(".tab-btn:nth-child(3)");
+        switchTab("visual", btn);
+      }
     }
 
     function setupDropZone(id, handler) {
@@ -647,8 +877,9 @@
     function switchTab(tab, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       document.getElementById(`panel-${tab}`).classList.add("active");
+      document.getElementById("shared-controls").style.display = (tab === "audio" || tab === "visual") ? "flex" : "none";
       if (tab === "manifest") renderQueue();
     }
 
@@ -706,16 +937,7 @@
     function handleVisualFiles(files) {
       Array.from(files).forEach(file => {
         const id = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-        const url = URL.createObjectURL(file);
-        state.visualItems.push({
-          id,
-          file,
-          origName: file.name,
-          ext: getExt(file.name, "webp"),
-          slug: slugify(file.name),
-          url,
-          confirmed: false
-        });
+        state.visualItems.push({ id, file, origName: file.name, ext: getExt(file.name, "gif"), slug: slugify(file.name), url: URL.createObjectURL(file), confirmed: false });
       });
       renderVisualGrid();
     }
@@ -723,53 +945,24 @@
     function handleAudioFiles(files) {
       Array.from(files).forEach(file => {
         const id = "a-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-        const url = URL.createObjectURL(file);
-        state.audioItems.push({
-          id,
-          file,
-          origName: file.name,
-          ext: getExt(file.name, "mp3"),
-          slug: slugify(file.name),
-          url,
-          confirmed: false
-        });
+        state.audioItems.push({ id, file, origName: file.name, ext: getExt(file.name, "mp3"), slug: slugify(file.name), url: URL.createObjectURL(file), confirmed: false });
       });
       renderAudioGrid();
     }
 
     function renderVisualGrid() {
-      const grid = document.getElementById("visual-staging-grid");
-      grid.innerHTML = state.visualItems.map(item => {
+      document.getElementById("visual-staging-grid").innerHTML = state.visualItems.map(item => {
         const cls = ["item-card", item.id === state.selectedVisualId ? "selected" : "", item.confirmed ? "confirmed" : ""].join(" ");
-        const badge = item.confirmed
-          ? `<span class="badge badge-added">✓ Added</span>`
-          : (item.id === state.selectedVisualId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
-        return `
-          <div class="${cls}" onclick="selectItem('visual', '${item.id}')">
-            ${badge}
-            <img src="${item.url}" alt="${item.origName}" />
-            <div style="font-weight:600;font-size:0.86rem;word-break:break-all;">${item.origName}</div>
-            <div class="muted">${item.confirmed ? item.finalName : "Click to select"}</div>
-          </div>
-        `;
+        const badge = item.confirmed ? `<span class="badge badge-added">✓ Added</span>` : (item.id === state.selectedVisualId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
+        return `<div class="${cls}" onclick="selectItem('visual', '${item.id}')">${badge}<img src="${item.url}" alt="${item.origName}" /><div style="font-weight:600;font-size:0.86rem;word-break:break-all;">${item.origName}</div><div class="muted">${item.confirmed ? item.finalName : "Click to select"}</div></div>`;
       }).join("");
     }
 
     function renderAudioGrid() {
-      const grid = document.getElementById("audio-staging-grid");
-      grid.innerHTML = state.audioItems.map(item => {
+      document.getElementById("audio-staging-grid").innerHTML = state.audioItems.map(item => {
         const cls = ["item-card", item.id === state.selectedAudioId ? "selected" : "", item.confirmed ? "confirmed" : ""].join(" ");
-        const badge = item.confirmed
-          ? `<span class="badge badge-added">✓ Added</span>`
-          : (item.id === state.selectedAudioId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
-        return `
-          <div class="${cls}" onclick="selectItem('audio', '${item.id}')">
-            ${badge}
-            <div style="font-weight:600;font-size:0.9rem;word-break:break-all;">🔊 ${item.origName}</div>
-            <audio controls src="${item.url}" onclick="event.stopPropagation()"></audio>
-            <div class="muted">${item.confirmed ? item.finalName : "Click to select & rename"}</div>
-          </div>
-        `;
+        const badge = item.confirmed ? `<span class="badge badge-added">✓ Added</span>` : (item.id === state.selectedAudioId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
+        return `<div class="${cls}" onclick="selectItem('audio', '${item.id}')">${badge}<div style="font-weight:600;font-size:0.9rem;word-break:break-all;">🔊 ${item.origName}</div><audio controls src="${item.url}" onclick="event.stopPropagation()"></audio><div class="muted">${item.confirmed ? item.finalName : "Click to select & rename"}</div></div>`;
       }).join("");
     }
 
@@ -809,13 +1002,11 @@
     function updateConfirmPreviews() {
       if (state.selectedVisualId) {
         const item = state.visualItems.find(i => i.id === state.selectedVisualId);
-        const slug = document.getElementById("visual-slug-input").value;
-        if (item) document.getElementById("visual-preview-name").textContent = "memes/" + buildTargetName(slug, item.ext);
+        if (item) document.getElementById("visual-preview-name").textContent = "memes/" + buildTargetName(document.getElementById("visual-slug-input").value, item.ext);
       }
       if (state.selectedAudioId) {
         const item = state.audioItems.find(i => i.id === state.selectedAudioId);
-        const slug = document.getElementById("audio-slug-input").value;
-        if (item) document.getElementById("audio-preview-name").textContent = "sounds/" + buildTargetName(slug, item.ext);
+        if (item) document.getElementById("audio-preview-name").textContent = "sounds/" + buildTargetName(document.getElementById("audio-slug-input").value, item.ext);
       }
     }
 
@@ -824,9 +1015,7 @@
       const slot = Math.max(1, parseInt(document.getElementById("slot-input").value, 10) || 1);
       if (kind === "visual" && state.selectedVisualId) {
         const item = state.visualItems.find(i => i.id === state.selectedVisualId);
-        const slug = slugify(document.getElementById("visual-slug-input").value);
-        const finalName = buildTargetName(slug, item.ext);
-        item.slug = slug;
+        const finalName = buildTargetName(document.getElementById("visual-slug-input").value, item.ext);
         item.finalName = finalName;
         item.confirmed = true;
         state.queue.push({ type: "visual", priority: p.id, slot, path: `memes/${finalName}`, original: item.origName });
@@ -834,9 +1023,7 @@
         renderVisualGrid();
       } else if (kind === "audio" && state.selectedAudioId) {
         const item = state.audioItems.find(i => i.id === state.selectedAudioId);
-        const slug = slugify(document.getElementById("audio-slug-input").value);
-        const finalName = buildTargetName(slug, item.ext);
-        item.slug = slug;
+        const finalName = buildTargetName(document.getElementById("audio-slug-input").value, item.ext);
         item.finalName = finalName;
         item.confirmed = true;
         state.queue.push({ type: "audio", priority: p.id, slot, path: `sounds/${finalName}`, original: item.origName });
@@ -866,33 +1053,15 @@
     function renderQueue() {
       const list = document.getElementById("queue-list");
       list.innerHTML = state.queue.length
-        ? state.queue.map((q, idx) => `
-            <div class="queue-item">
-              <div>
-                <strong>${q.type === "visual" ? "🖼️" : "🔊"} ${q.path}</strong>
-                <div class="muted">From: ${q.original} (${q.priority} slot ${q.slot})</div>
-              </div>
-              <button type="button" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="removeQueue(${idx})">Remove</button>
-            </div>
-          `).join("")
+        ? state.queue.map((q, idx) => `<div class="queue-item"><div><strong>${q.type === "visual" ? "🖼️" : "🔊"} ${q.path}</strong><div class="muted">From: ${q.original} (${q.priority} slot ${q.slot})</div></div><button type="button" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="removeQueue(${idx})">Remove</button></div>`).join("")
         : `<p class="muted">No items confirmed yet. Select a meme or audio clip and press <strong>Enter / Confirm &amp; Add</strong>.</p>`;
       document.getElementById("manifest-preview").textContent = JSON.stringify(state.queue, null, 2);
       document.getElementById("queue-count").textContent = state.queue.length;
     }
 
-    function removeQueue(idx) {
-      state.queue.splice(idx, 1);
-      renderQueue();
-    }
-
-    function clearQueue() {
-      state.queue = [];
-      renderQueue();
-    }
-
-    function copyManifest() {
-      copyText(JSON.stringify(state.queue, null, 2), "📋 Manifest copied to clipboard!");
-    }
+    function removeQueue(idx) { state.queue.splice(idx, 1); renderQueue(); }
+    function clearQueue() { state.queue = []; renderQueue(); }
+    function copyManifest() { copyText(JSON.stringify(state.queue, null, 2), "📋 Manifest copied to clipboard!"); }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
