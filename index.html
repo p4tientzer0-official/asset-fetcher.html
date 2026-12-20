@@ -124,6 +124,64 @@
       color: #f1f5f9;
     }
     .muted { color: var(--muted); font-size: 0.88rem; }
+    .search-guide-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0 14px;
+    }
+    .search-guide-title {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .search-term-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-term-box {
+      flex: 1 1 220px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      color: #fde047;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .idea-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .idea-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .idea-chip.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
     .links-row {
       display: flex;
       flex-wrap: wrap;
@@ -134,7 +192,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -223,11 +281,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .btn {
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: none;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
@@ -302,13 +360,13 @@
   <div class="container">
     <header>
       <h1>Media Assets Fetcher</h1>
-      <p>CUPE 503 Priority Check-In — Two-Step <strong>Select &rarr; Enter / Confirm</strong> helper for Visual Memes (WEBP/GIF) &amp; Audio Sounds (MP3).</p>
+      <p>CUPE 503 Priority Check-In — Two-Step <strong>Select &rarr; Enter / Confirm</strong> helper with built-in <strong>What to Search For</strong> prompts for Visual Memes (WEBP/GIF) &amp; Audio Sounds (MP3).</p>
       <div class="rule-pill">Auto-naming format: p{rank}-{slot}-{descriptive-slug}.{ext} &nbsp;|&nbsp; e.g. p2-1-banging-bell.mp3</div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('visual', this)">🖼️ Visual Assets (Memes &amp; GIFs)</button>
-      <button class="tab-btn" onclick="switchTab('audio', this)">🔊 Audio Assets (MP3 Sounds)</button>
+      <button class="tab-btn active" onclick="switchTab('audio', this)">🔊 Audio Assets (MP3 Sounds)</button>
+      <button class="tab-btn" onclick="switchTab('visual', this)">🖼️ Visual Assets (Memes &amp; GIFs)</button>
       <button class="tab-btn" onclick="switchTab('manifest', this)">📋 Confirmed Queue &amp; Export (<span id="queue-count">0</span>)</button>
     </div>
 
@@ -323,40 +381,22 @@
       <span class="muted" id="priority-desc"></span>
     </div>
 
-    <!-- VISUAL PANEL -->
-    <section id="panel-visual" class="panel active">
-      <div class="card">
-        <h2>Step 1: Search or Drop Visual Memes (.webp / .gif)</h2>
-        <p class="muted">Clicking a meme card <strong>selects</strong> it (gold highlight). It will <strong>not</strong> auto-add or skip ahead until you tap <strong>Enter / Confirm &amp; Add</strong> (or press the <code>Enter</code> key).</p>
-        <div class="links-row" id="visual-search-links"></div>
-
-        <div class="drop-zone" id="visual-drop-zone" onclick="document.getElementById('visual-file-input').click()">
-          <strong>Tap or drop .webp / .gif files here</strong><br />
-          <span class="muted">The original filename is automatically converted into a lowercase hyphenated slug.</span>
-          <input type="file" id="visual-file-input" accept=".webp,.gif,.png,.jpg,.jpeg,image/*" multiple hidden onchange="handleVisualFiles(this.files)" />
-        </div>
-
-        <div class="staging-grid" id="visual-staging-grid"></div>
-
-        <!-- TWO-STEP CONFIRM BAR -->
-        <div class="confirm-bar" id="visual-confirm-bar">
-          <strong>Selected Visual — Confirm to Add:</strong>
-          <div style="margin-top:6px;">Target filename for <code>memes/</code>: <span class="filename-preview" id="visual-preview-name"></span></div>
-          <div class="confirm-row">
-            <input type="text" id="visual-slug-input" placeholder="e.g. dramatic-husky-no" oninput="updateConfirmPreviews()" />
-            <button type="button" class="btn btn-enter" onclick="confirmSelected('visual')">↵ Enter / Confirm &amp; Add</button>
-            <button type="button" class="btn btn-primary" onclick="downloadSelected('visual')">⬇ Download Renamed</button>
-            <button type="button" class="btn btn-secondary" onclick="clearSelection('visual')">Cancel</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- AUDIO PANEL -->
-    <section id="panel-audio" class="panel">
+    <section id="panel-audio" class="panel active">
       <div class="card">
-        <h2>Step 1: Search or Drop Audio Clips (.mp3 / .wav)</h2>
-        <p class="muted">Click any audio card to <strong>select &amp; preview</strong> it, verify or edit its descriptive title (e.g., <em>Banging Bell</em> &rarr; <code>p2-1-banging-bell.mp3</code>), then press <strong>Enter / Confirm &amp; Add</strong>.</p>
+        <h2>Step 1: What Sound to Search For &amp; Download (.mp3 / .wav)</h2>
+        <p class="muted">Tap any sound idea chip below to copy it and update the search links. Then drop your downloaded MP3s, preview them, and press <strong>Enter / Confirm &amp; Add</strong>.</p>
+
+        <div class="search-guide-box">
+          <div class="search-guide-title">🔍 Exact Sound Search Term to Type</div>
+          <div class="search-term-row">
+            <div class="search-term-box" id="audio-search-text">cash register money</div>
+            <button type="button" class="btn btn-primary" onclick="copyText(document.getElementById('audio-search-text').textContent, 'Copied sound search term!')">📋 Copy Term</button>
+          </div>
+          <div class="muted" style="font-size:0.8rem;">Tap a quick sound idea to switch the search phrase:</div>
+          <div class="chips-row" id="audio-idea-chips"></div>
+        </div>
+
         <div class="links-row" id="audio-search-links"></div>
 
         <div class="drop-zone" id="audio-drop-zone" onclick="document.getElementById('audio-file-input').click()">
@@ -387,6 +427,46 @@
       </div>
     </section>
 
+    <!-- VISUAL PANEL -->
+    <section id="panel-visual" class="panel">
+      <div class="card">
+        <h2>Step 1: What Visual Meme to Search For (.webp / .gif)</h2>
+        <p class="muted">Clicking a meme card <strong>selects</strong> it (gold highlight). It will <strong>not</strong> auto-add or skip ahead until you tap <strong>Enter / Confirm &amp; Add</strong> (or press the <code>Enter</code> key).</p>
+
+        <div class="search-guide-box">
+          <div class="search-guide-title">🔍 Exact Visual Meme Search Term to Type</div>
+          <div class="search-term-row">
+            <div class="search-term-box" id="visual-search-text">mr krabs money payday</div>
+            <button type="button" class="btn btn-primary" onclick="copyText(document.getElementById('visual-search-text').textContent, 'Copied visual search term!')">📋 Copy Term</button>
+          </div>
+          <div class="muted" style="font-size:0.8rem;">Tap a quick visual idea to switch the search phrase:</div>
+          <div class="chips-row" id="visual-idea-chips"></div>
+        </div>
+
+        <div class="links-row" id="visual-search-links"></div>
+
+        <div class="drop-zone" id="visual-drop-zone" onclick="document.getElementById('visual-file-input').click()">
+          <strong>Tap or drop .webp / .gif files here</strong><br />
+          <span class="muted">The original filename is automatically converted into a lowercase hyphenated slug.</span>
+          <input type="file" id="visual-file-input" accept=".webp,.gif,.png,.jpg,.jpeg,image/*" multiple hidden onchange="handleVisualFiles(this.files)" />
+        </div>
+
+        <div class="staging-grid" id="visual-staging-grid"></div>
+
+        <!-- TWO-STEP CONFIRM BAR -->
+        <div class="confirm-bar" id="visual-confirm-bar">
+          <strong>Selected Visual — Confirm to Add:</strong>
+          <div style="margin-top:6px;">Target filename for <code>memes/</code>: <span class="filename-preview" id="visual-preview-name"></span></div>
+          <div class="confirm-row">
+            <input type="text" id="visual-slug-input" placeholder="e.g. dramatic-husky-no" oninput="updateConfirmPreviews()" />
+            <button type="button" class="btn btn-enter" onclick="confirmSelected('visual')">↵ Enter / Confirm &amp; Add</button>
+            <button type="button" class="btn btn-primary" onclick="downloadSelected('visual')">⬇ Download Renamed</button>
+            <button type="button" class="btn btn-secondary" onclick="clearSelection('visual')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MANIFEST / EXPORT PANEL -->
     <section id="panel-manifest" class="panel">
       <div class="card">
@@ -410,16 +490,76 @@
 
   <script>
     const PRIORITIES = [
-      { id: "p1", rank: 1, title: "Ottawa Living-Wage Floor ($24.50+/hr)", imgQuery: "mr krabs money payday", sndQuery: "cash register money" },
-      { id: "p2", rank: 2, title: "Fair Scaling & Step-Raise Catch-Up", imgQuery: "waiting skeleton 84 years math", sndQuery: "mission passed respect gta" },
-      { id: "p3", rank: 3, title: "Stop Short-Staffing & Unsafe Ratios", imgQuery: "dramatic husky no this is fine", sndQuery: "dramatic husky screaming" },
-      { id: "p4", rank: 4, title: "Paid Sick Days & Mental Health", imgQuery: "sick dog blanket snoopy", sndQuery: "mario 1up heal" },
-      { id: "p5", rank: 5, title: "11-12 Hr Rest / End Clopenings", imgQuery: "alarm clock foghorn tired", sndQuery: "alarm clock foghorn siren" },
-      { id: "p6", rank: 6, title: "Reactive Animal Safety & $250 Boots", imgQuery: "warning red flag siren danger", sndQuery: "danger alert siren" },
-      { id: "p7", rank: 7, title: "WSIB / No Short-Term Doctor Notes", imgQuery: "record scratch music stops", sndQuery: "record scratch stop" },
-      { id: "p8", rank: 8, title: "Immediate 1.5x Overtime / Cut 2-Hr Buffer", imgQuery: "wait a minute math aint mathin", sndQuery: "what wait a minute" },
-      { id: "p9", rank: 9, title: "Evening & Weekend Shift Differentials", imgQuery: "phone ringing rotary flip phone", sndQuery: "old telephone ring" },
-      { id: "p10", rank: 10, title: "Faster PT Step Raises / Holiday Pay / $600 HSA", imgQuery: "mission passed victory screech", sndQuery: "gta mission passed victory screech" }
+      {
+        id: "p1", rank: 1, title: "Ottawa Living-Wage Floor ($24.50+/hr)",
+        imgQuery: "mr krabs money payday",
+        imgIdeas: ["mr krabs money payday", "show me the money", "payday unicorn"],
+        sndQuery: "cash register money",
+        sndIdeas: ["cash register money", "cha ching", "here comes the money", "coin drop"]
+      },
+      {
+        id: "p2", rank: 2, title: "Fair Scaling & Step-Raise Catch-Up",
+        imgQuery: "waiting skeleton 84 years math",
+        imgIdeas: ["waiting skeleton", "it has been 84 years", "math calculating"],
+        sndQuery: "gta mission passed respect",
+        sndIdeas: ["gta mission passed respect", "level up retro", "jeopardy thinking", "windows xp startup"]
+      },
+      {
+        id: "p3", rank: 3, title: "Stop Short-Staffing & Unsafe Ratios",
+        imgQuery: "dramatic husky no this is fine",
+        imgIdeas: ["dramatic husky no", "this is fine dog", "stressed office worker"],
+        sndQuery: "dramatic husky screaming",
+        sndIdeas: ["dramatic husky screaming", "oh no no no laugh", "violin sad", "panic alarm"]
+      },
+      {
+        id: "p4", rank: 4, title: "Paid Sick Days & Mental Health",
+        imgQuery: "sick dog blanket snoopy",
+        imgIdeas: ["sick dog blanket", "snoopy sick", "spongebob breathe"],
+        sndQuery: "mario 1up heal",
+        sndIdeas: ["mario 1up heal", "minecraft eating", "sneeze cartoon", "healing chime"]
+      },
+      {
+        id: "p5", rank: 5, title: "11-12 Hr Rest / End Clopenings",
+        imgQuery: "alarm clock foghorn tired",
+        imgIdeas: ["alarm clock slamming", "spongebob foghorn alarm", "tired minion"],
+        sndQuery: "alarm clock foghorn siren",
+        sndIdeas: ["alarm clock foghorn", "iphone alarm", "banging bell", "rooster crowing"]
+      },
+      {
+        id: "p6", rank: 6, title: "Reactive Animal Safety & $250 Boots",
+        imgQuery: "warning red flag siren danger",
+        imgIdeas: ["red warning triangle", "red flag waving", "dog wearing boots"],
+        sndQuery: "danger alert siren",
+        sndIdeas: ["danger alert siren", "metal gear alert", "error buzz", "emergency klaxon"]
+      },
+      {
+        id: "p7", rank: 7, title: "WSIB / No Short-Term Doctor Notes",
+        imgQuery: "record scratch music stops",
+        imgIdeas: ["dj record scratch", "stop the music", "monopoly music stops"],
+        sndQuery: "record scratch stop",
+        sndIdeas: ["record scratch", "stop the music", "brake screech", "bruh sound"]
+      },
+      {
+        id: "p8", rank: 8, title: "Immediate 1.5x Overtime / Cut 2-Hr Buffer",
+        imgQuery: "wait a minute math aint mathin",
+        imgIdeas: ["wait a minute squint", "math aint mathin", "gordon ramsay exasperated"],
+        sndQuery: "wait a minute what",
+        sndIdeas: ["wait a minute", "what bottom text", "confused huh", "crowd laughing"]
+      },
+      {
+        id: "p9", rank: 9, title: "Evening & Weekend Shift Differentials",
+        imgQuery: "phone ringing rotary flip phone",
+        imgIdeas: ["rotary telephone ringing", "flip phone ringing", "man on phone stunned"],
+        sndQuery: "old telephone ring",
+        sndIdeas: ["old telephone ring", "rotary phone bell", "nokia ringtone", "discord ping"]
+      },
+      {
+        id: "p10", rank: 10, title: "Faster PT Step Raises / Holiday Pay / $600 HSA",
+        imgQuery: "mission passed victory screech",
+        imgIdeas: ["gta mission passed", "spongebob victory screech", "kronk mission accomplished"],
+        sndQuery: "gta mission passed victory screech",
+        sndIdeas: ["gta mission passed", "victory screech spongebob", "fanfare trumpet", "level up complete"]
+      }
     ];
 
     const EXISTING_SOUNDS = [
@@ -436,6 +576,8 @@
       audioItems: [],
       selectedVisualId: null,
       selectedAudioId: null,
+      activeAudioQuery: "",
+      activeVisualQuery: "",
       queue: []
     };
 
@@ -513,22 +655,52 @@
     function onPriorityChange() {
       const p = getCurrentPriority();
       document.getElementById("priority-desc").textContent = p.title;
+      setAudioQuery(p.sndQuery, false);
+      setVisualQuery(p.imgQuery, false);
+      renderIdeaChips();
+      updateConfirmPreviews();
+    }
 
-      const vLinks = document.getElementById("visual-search-links");
-      const vq = encodeURIComponent(p.imgQuery);
-      vLinks.innerHTML = `
-        <a class="link-btn" target="_blank" href="https://giphy.com/search/${vq}">Search GIPHY</a>
-        <a class="link-btn" target="_blank" href="https://tenor.com/search/${vq}-gifs">Search Tenor</a>
-      `;
+    function renderIdeaChips() {
+      const p = getCurrentPriority();
+      document.getElementById("audio-idea-chips").innerHTML = p.sndIdeas.map(term =>
+        `<button type="button" class="idea-chip ${term === state.activeAudioQuery ? 'active' : ''}" onclick="setAudioQuery('${term.replace(/'/g, "\\'")}', true)">${term}</button>`
+      ).join("");
 
-      const aLinks = document.getElementById("audio-search-links");
-      const aq = encodeURIComponent(p.sndQuery);
-      aLinks.innerHTML = `
-        <a class="link-btn" target="_blank" href="https://www.myinstants.com/en/search/?name=${aq}">Search MyInstants</a>
+      document.getElementById("visual-idea-chips").innerHTML = p.imgIdeas.map(term =>
+        `<button type="button" class="idea-chip ${term === state.activeVisualQuery ? 'active' : ''}" onclick="setVisualQuery('${term.replace(/'/g, "\\'")}', true)">${term}</button>`
+      ).join("");
+    }
+
+    function setAudioQuery(term, copy) {
+      state.activeAudioQuery = term;
+      document.getElementById("audio-search-text").textContent = term;
+      const aq = encodeURIComponent(term);
+      document.getElementById("audio-search-links").innerHTML = `
+        <a class="link-btn" target="_blank" href="https://www.myinstants.com/en/search/?name=${aq}">Search MyInstants: "${term}"</a>
         <a class="link-btn" target="_blank" href="https://freesound.org/search/?q=${aq}">Search Freesound</a>
         <a class="link-btn" target="_blank" href="https://pixabay.com/sound-effects/search/${aq}/">Search Pixabay SFX</a>
       `;
-      updateConfirmPreviews();
+      renderIdeaChips();
+      if (copy) copyText(term, `Copied "${term}"`);
+    }
+
+    function setVisualQuery(term, copy) {
+      state.activeVisualQuery = term;
+      document.getElementById("visual-search-text").textContent = term;
+      const vq = encodeURIComponent(term);
+      document.getElementById("visual-search-links").innerHTML = `
+        <a class="link-btn" target="_blank" href="https://giphy.com/search/${vq}">Search GIPHY: "${term}"</a>
+        <a class="link-btn" target="_blank" href="https://tenor.com/search/${vq}-gifs">Search Tenor</a>
+      `;
+      renderIdeaChips();
+      if (copy) copyText(term, `Copied "${term}"`);
+    }
+
+    function copyText(text, toastMsg) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(toastMsg || "📋 Copied!"))
+        .catch(() => showToast("Copy manually from the box above."));
     }
 
     function handleVisualFiles(files) {
@@ -719,9 +891,7 @@
     }
 
     function copyManifest() {
-      navigator.clipboard.writeText(JSON.stringify(state.queue, null, 2))
-        .then(() => showToast("📋 Manifest copied to clipboard!"))
-        .catch(() => showToast("Select and copy from the box below."));
+      copyText(JSON.stringify(state.queue, null, 2), "📋 Manifest copied to clipboard!");
     }
 
     function showToast(msg) {
