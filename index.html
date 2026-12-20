@@ -3,683 +3,735 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CUPE 503 — Asset Fetcher &amp; Auto-Renamer</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+  <title>Media Assets Fetcher — CUPE 503 Priority Check-In</title>
   <style>
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-2: #334155;
-      --border: #475569;
+      --surface-2: #273449;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-dark: #0284c7;
+      --accent-hover: #0ea5e9;
+      --selected: #f59e0b;
+      --selected-bg: rgba(245, 158, 11, 0.14);
       --success: #22c55e;
-      --warn: #f59e0b;
+      --success-bg: rgba(34, 197, 94, 0.14);
       --danger: #ef4444;
-      --radius: 10px;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 90px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
     }
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
     }
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      color: var(--accent);
     }
-    h1 {
+    header p {
       margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
-    }
-    .subtitle {
-      font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 2px;
+      font-size: 0.95rem;
     }
-    .stats {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-    }
-    .badge {
+    .rule-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-weight: 600;
-    }
-    .badge.need { border-color: var(--warn); color: #fde68a; }
-    .badge.ready { border-color: var(--success); color: #86efac; }
-    main {
-      max-width: 1120px;
-      margin: 18px auto;
-      padding: 0 16px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
     }
     .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      flex: 1 1 180px;
+      padding: 12px 16px;
       border-radius: var(--radius);
-      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-weight: 600;
+      font-size: 0.95rem;
       cursor: pointer;
-      font-size: 0.92rem;
+      transition: all 0.15s ease;
     }
+    .tab-btn:hover { background: var(--surface-2); }
     .tab-btn.active {
-      background: var(--accent-dark);
-      color: #fff;
+      background: var(--accent);
+      color: #0f172a;
       border-color: var(--accent);
     }
-    .panel {
-      display: none;
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
-    .panel.active { display: block; }
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    input[type="text"], input[type="password"], select {
+    select, input[type="text"], input[type="number"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 12px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
-    input[type="text"], input[type="password"] { flex: 1; min-width: 200px; }
-    button {
-      background: var(--accent-dark);
-      color: #fff;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
+    select:focus, input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
     }
-    button:hover { filter: brightness(1.1); }
-    button.secondary {
-      background: var(--surface-2);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    button.success {
-      background: #15803d;
-      border-color: var(--success);
-    }
-    button.danger {
-      background: #991b1b;
-      border-color: var(--danger);
-    }
-    .giphy-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .giphy-card {
-      background: var(--bg);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: #f1f5f9;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .links-row {
       display: flex;
-      flex-direction: column;
-    }
-    .giphy-card:hover { border-color: var(--accent); }
-    .giphy-card img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      display: block;
-    }
-    .giphy-card .cap {
-      padding: 6px 8px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .section-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 18px 0 10px;
+      margin: 10px 0 14px;
     }
-    .section-title h2 {
-      margin: 0;
-      font-size: 1rem;
-    }
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-    }
-    .slot-card {
-      background: var(--bg);
-      border: 2px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .slot-card.missing {
-      border-color: var(--warn);
-    }
-    .slot-card.done-batch1 {
-      border-style: solid;
-      border-color: #334155;
-      opacity: 0.85;
-    }
-    .slot-card.filled {
-      border-style: solid;
-      border-color: var(--success);
-      opacity: 1;
-    }
-    .slot-card.dragover {
-      border-color: var(--accent);
-      background: #0c4a6e44;
-    }
-    .slot-top {
-      display: flex;
-      justify-content: space-between;
+    .link-btn {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-    .slot-name {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .pill {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-    .pill.missing { background: #78350f; color: #fde68a; }
-    .pill.batch1 { background: #1e293b; color: #94a3b8; }
-    .pill.queued { background: #14532d; color: #86efac; }
-    .pill.over { background: #7f1d1d; color: #fecaca; }
-    .preview-box img {
-      width: 100%;
-      height: 90px;
-      object-fit: cover;
-      border-radius: 6px;
-      display: block;
-    }
-    .preview-box audio {
-      width: 100%;
-      height: 32px;
-    }
-    .slot-meta {
-      font-size: 0.74rem;
-      color: var(--muted);
-      word-break: break-all;
-    }
-    .slot-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: auto;
-    }
-    .slot-actions button, .file-label {
-      padding: 5px 8px;
-      font-size: 0.74rem;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .file-label {
+      padding: 7px 12px;
+      border-radius: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.86rem;
       font-weight: 600;
+    }
+    .link-btn:hover { background: #334155; }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .staging-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .item-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .item-card:hover { border-color: #64748b; }
+    .item-card.selected {
+      border-color: var(--selected);
+      background: var(--selected-bg);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .item-card.confirmed {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .item-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: contain;
+      background: #020617;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
       display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
     }
-    .file-label input { display: none; }
-    .footer-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 42, 0.96);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      z-index: 60;
+    .badge-selected { background: var(--selected); color: #0f172a; }
+    .badge-added { background: var(--success); color: #052e16; }
+    .badge-repo { background: var(--accent); color: #0f172a; }
+    .confirm-bar {
+      background: var(--surface-2);
+      border: 2px solid var(--selected);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
+      display: none;
     }
-    .footer-inner {
-      max-width: 1120px;
-      margin: 0 auto;
+    .confirm-bar.visible { display: block; }
+    .confirm-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      align-items: center;
+      margin-top: 10px;
     }
-    .status-msg {
-      font-size: 0.84rem;
-      color: var(--muted);
+    .confirm-row input[type="text"] {
+      flex: 1 1 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 4px 0 0;
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-enter { background: var(--success); color: #052e16; }
+    .btn-secondary { background: #475569; color: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .filename-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #020617;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: #fde047;
+      font-size: 0.88rem;
+      word-break: break-all;
+    }
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .queue-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #052e16;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      max-height: 360px;
+    }
+    audio { width: 100%; height: 36px; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div>
-        <h1>CUPE 503 — Asset Fetcher &amp; Auto-Renamer</h1>
-        <div class="subtitle">Combined GIPHY Search + Local Dropzone • Preserves real extensions • GitHub-ready ZIP export</div>
-      </div>
-      <div class="stats">
-        <span class="badge need" id="missingCountBadge">Missing: 34 slots</span>
-        <span class="badge ready" id="queuedCountBadge">Queued for ZIP: 0</span>
-      </div>
-    </div>
-  </header>
+  <div class="container">
+    <header>
+      <h1>Media Assets Fetcher</h1>
+      <p>CUPE 503 Priority Check-In — Two-Step <strong>Select &rarr; Enter / Confirm</strong> helper for Visual Memes (WEBP/GIF) &amp; Audio Sounds (MP3).</p>
+      <div class="rule-pill">Auto-naming format: p{rank}-{slot}-{descriptive-slug}.{ext} &nbsp;|&nbsp; e.g. p2-1-banging-bell.mp3</div>
+    </header>
 
-  <main>
     <div class="tabs">
-      <button class="tab-btn active" data-tab="giphy">1. GIPHY API Search</button>
-      <button class="tab-btn" data-tab="dropzone">2. Local Dropzone &amp; Slot Queue</button>
+      <button class="tab-btn active" onclick="switchTab('visual', this)">🖼️ Visual Assets (Memes &amp; GIFs)</button>
+      <button class="tab-btn" onclick="switchTab('audio', this)">🔊 Audio Assets (MP3 Sounds)</button>
+      <button class="tab-btn" onclick="switchTab('manifest', this)">📋 Confirmed Queue &amp; Export (<span id="queue-count">0</span>)</button>
     </div>
 
-    <!-- TAB 1: GIPHY SEARCH -->
-    <section id="tab-giphy" class="panel active">
-      <div class="row">
-        <input type="password" id="apiKeyInput" placeholder="Paste your free GIPHY API Key (saved locally in browser)" />
-        <button id="saveKeyBtn" class="secondary">Save Key</button>
-      </div>
-      <div class="row">
-        <select id="targetVisualSlot" aria-label="Target visual slot"></select>
-        <input type="text" id="giphyQuery" placeholder="Search GIFs (e.g., alarm clock, error alert, victory dance)..." />
-        <button id="searchGiphyBtn">Search GIPHY</button>
-      </div>
-      <p class="hint">
-        Tip: Click any GIF below to download it into the selected slot with its exact GitHub filename (<code>memes/pX-Y.gif</code>).
-        Files over <strong>3 MB</strong> are flagged automatically.
-      </p>
-      <div id="giphyStatus" class="status-msg" style="margin-top:8px;"></div>
-      <div id="giphyResults" class="giphy-grid"></div>
-    </section>
+    <!-- PRIORITY SELECTOR (SHARED) -->
+    <div class="controls">
+      <label for="priority-select"><strong>Priority:</strong></label>
+      <select id="priority-select" onchange="onPriorityChange()"></select>
 
-    <!-- TAB 2: LOCAL DROPZONE & QUEUE -->
-    <section id="tab-dropzone" class="panel">
-      <div class="row" style="justify-content: space-between;">
-        <div>
-          <strong>Dropzone Controls</strong>
-          <div class="hint">Drag &amp; drop any <code>.gif</code>, <code>.webp</code>, <code>.png</code>, <code>.jpg</code>, or <code>.mp3</code> file directly onto a slot card—or tap <strong>Choose File</strong>.</div>
-        </div>
-        <div class="row" style="margin:0;">
-          <button id="toggleMissingBtn" class="secondary">Filter: Show All</button>
-          <button id="clearQueuedBtn" class="danger">Clear Queued</button>
-        </div>
-      </div>
+      <label for="slot-input"><strong>Slot #:</strong></label>
+      <input type="number" id="slot-input" min="1" max="10" value="1" style="width: 72px;" onchange="updateConfirmPreviews()" />
 
-      <div class="section-title">
-        <h2>Audio Slots (<code>sounds/</code> — 4 missing)</h2>
-      </div>
-      <div id="audioGrid" class="slot-grid"></div>
-
-      <div class="section-title">
-        <h2>Visual Slots (<code>memes/</code> — 30 missing: p5-1 to p10-5)</h2>
-      </div>
-      <div id="visualGrid" class="slot-grid"></div>
-    </section>
-  </main>
-
-  <div class="footer-bar">
-    <div class="footer-inner">
-      <div class="status-msg" id="globalStatus">Ready. Missing slots are outlined in amber.</div>
-      <div class="row" style="margin:0;">
-        <button id="downloadZipBtn" class="success" disabled>Download GitHub ZIP (0 files)</button>
-      </div>
+      <span class="muted" id="priority-desc"></span>
     </div>
+
+    <!-- VISUAL PANEL -->
+    <section id="panel-visual" class="panel active">
+      <div class="card">
+        <h2>Step 1: Search or Drop Visual Memes (.webp / .gif)</h2>
+        <p class="muted">Clicking a meme card <strong>selects</strong> it (gold highlight). It will <strong>not</strong> auto-add or skip ahead until you tap <strong>Enter / Confirm &amp; Add</strong> (or press the <code>Enter</code> key).</p>
+        <div class="links-row" id="visual-search-links"></div>
+
+        <div class="drop-zone" id="visual-drop-zone" onclick="document.getElementById('visual-file-input').click()">
+          <strong>Tap or drop .webp / .gif files here</strong><br />
+          <span class="muted">The original filename is automatically converted into a lowercase hyphenated slug.</span>
+          <input type="file" id="visual-file-input" accept=".webp,.gif,.png,.jpg,.jpeg,image/*" multiple hidden onchange="handleVisualFiles(this.files)" />
+        </div>
+
+        <div class="staging-grid" id="visual-staging-grid"></div>
+
+        <!-- TWO-STEP CONFIRM BAR -->
+        <div class="confirm-bar" id="visual-confirm-bar">
+          <strong>Selected Visual — Confirm to Add:</strong>
+          <div style="margin-top:6px;">Target filename for <code>memes/</code>: <span class="filename-preview" id="visual-preview-name"></span></div>
+          <div class="confirm-row">
+            <input type="text" id="visual-slug-input" placeholder="e.g. dramatic-husky-no" oninput="updateConfirmPreviews()" />
+            <button type="button" class="btn btn-enter" onclick="confirmSelected('visual')">↵ Enter / Confirm &amp; Add</button>
+            <button type="button" class="btn btn-primary" onclick="downloadSelected('visual')">⬇ Download Renamed</button>
+            <button type="button" class="btn btn-secondary" onclick="clearSelection('visual')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIO PANEL -->
+    <section id="panel-audio" class="panel">
+      <div class="card">
+        <h2>Step 1: Search or Drop Audio Clips (.mp3 / .wav)</h2>
+        <p class="muted">Click any audio card to <strong>select &amp; preview</strong> it, verify or edit its descriptive title (e.g., <em>Banging Bell</em> &rarr; <code>p2-1-banging-bell.mp3</code>), then press <strong>Enter / Confirm &amp; Add</strong>.</p>
+        <div class="links-row" id="audio-search-links"></div>
+
+        <div class="drop-zone" id="audio-drop-zone" onclick="document.getElementById('audio-file-input').click()">
+          <strong>Tap or drop .mp3 / .wav / .ogg files here</strong><br />
+          <span class="muted">We'll extract the sound's title automatically and format it to match <code>index.html</code>.</span>
+          <input type="file" id="audio-file-input" accept=".mp3,.wav,.ogg,audio/*" multiple hidden onchange="handleAudioFiles(this.files)" />
+        </div>
+
+        <div class="staging-grid" id="audio-staging-grid"></div>
+
+        <!-- TWO-STEP CONFIRM BAR -->
+        <div class="confirm-bar" id="audio-confirm-bar">
+          <strong>Selected Audio — Confirm to Add:</strong>
+          <div style="margin-top:6px;">Target filename for <code>sounds/</code>: <span class="filename-preview" id="audio-preview-name"></span></div>
+          <div class="confirm-row">
+            <input type="text" id="audio-slug-input" placeholder="e.g. banging-bell" oninput="updateConfirmPreviews()" />
+            <button type="button" class="btn btn-enter" onclick="confirmSelected('audio')">↵ Enter / Confirm &amp; Add</button>
+            <button type="button" class="btn btn-primary" onclick="downloadSelected('audio')">⬇ Download Renamed</button>
+            <button type="button" class="btn btn-secondary" onclick="clearSelection('audio')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Existing Repo <code>sounds/</code> Inventory</h2>
+        <p class="muted">Already confirmed in your GitHub <code>cupe503-priority-checkin/sounds/</code> folder:</p>
+        <div id="existing-sounds-list" class="links-row"></div>
+      </div>
+    </section>
+
+    <!-- MANIFEST / EXPORT PANEL -->
+    <section id="panel-manifest" class="panel">
+      <div class="card">
+        <h2>Confirmed Assets Queue</h2>
+        <p class="muted">Every item you confirmed with <strong>Enter / Confirm &amp; Add</strong> appears here with its exact GitHub filename.</p>
+        <div class="links-row">
+          <button type="button" class="btn btn-primary" onclick="copyManifest()">📋 Copy Manifest JSON</button>
+          <button type="button" class="btn btn-danger" onclick="clearQueue()">Clear Queue</button>
+        </div>
+        <div class="queue-list" id="queue-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Export Preview (JSON for <code>index.html</code>)</h2>
+        <pre id="manifest-preview">[]</pre>
+      </div>
+    </section>
   </div>
 
+  <div class="toast" id="toast">✓ Added to queue!</div>
+
   <script>
-    const AUDIO_SLOTS = [
-      { id: "p1-money", label: "p1-money", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
-      { id: "p2-retro", label: "p2-retro", status: "missing", hint: "STILL NEEDED — retro chime/beep" },
-      { id: "p3-husky", label: "p3-husky", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
-      { id: "p4-1up", label: "p4-1up", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
-      { id: "p5-alarm", label: "p5-alarm", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
-      { id: "p6-alert", label: "p6-alert", status: "batch1", hint: "Done in Batch 1 (.mp3)" },
-      { id: "p7-scratch", label: "p7-scratch", status: "missing", hint: "STILL NEEDED — record scratch" },
-      { id: "p8-bruh", label: "p8-bruh", status: "missing", hint: "STILL NEEDED — bruh sound" },
-      { id: "p9-ring", label: "p9-ring", status: "missing", hint: "STILL NEEDED — phone/bell ring" },
-      { id: "p10-levelup", label: "p10-levelup", status: "batch1", hint: "Done in Batch 1 (.mp3)" }
+    const PRIORITIES = [
+      { id: "p1", rank: 1, title: "Ottawa Living-Wage Floor ($24.50+/hr)", imgQuery: "mr krabs money payday", sndQuery: "cash register money" },
+      { id: "p2", rank: 2, title: "Fair Scaling & Step-Raise Catch-Up", imgQuery: "waiting skeleton 84 years math", sndQuery: "mission passed respect gta" },
+      { id: "p3", rank: 3, title: "Stop Short-Staffing & Unsafe Ratios", imgQuery: "dramatic husky no this is fine", sndQuery: "dramatic husky screaming" },
+      { id: "p4", rank: 4, title: "Paid Sick Days & Mental Health", imgQuery: "sick dog blanket snoopy", sndQuery: "mario 1up heal" },
+      { id: "p5", rank: 5, title: "11-12 Hr Rest / End Clopenings", imgQuery: "alarm clock foghorn tired", sndQuery: "alarm clock foghorn siren" },
+      { id: "p6", rank: 6, title: "Reactive Animal Safety & $250 Boots", imgQuery: "warning red flag siren danger", sndQuery: "danger alert siren" },
+      { id: "p7", rank: 7, title: "WSIB / No Short-Term Doctor Notes", imgQuery: "record scratch music stops", sndQuery: "record scratch stop" },
+      { id: "p8", rank: 8, title: "Immediate 1.5x Overtime / Cut 2-Hr Buffer", imgQuery: "wait a minute math aint mathin", sndQuery: "what wait a minute" },
+      { id: "p9", rank: 9, title: "Evening & Weekend Shift Differentials", imgQuery: "phone ringing rotary flip phone", sndQuery: "old telephone ring" },
+      { id: "p10", rank: 10, title: "Faster PT Step Raises / Holiday Pay / $600 HSA", imgQuery: "mission passed victory screech", sndQuery: "gta mission passed victory screech" }
     ];
 
-    const VISUAL_SLOTS = [];
-    for (let p = 1; p <= 10; p++) {
-      for (let i = 1; i <= 5; i++) {
-        const id = `p${p}-${i}`;
-        const isBatch1 = p <= 4;
-        VISUAL_SLOTS.push({
-          id,
-          label: id,
-          status: isBatch1 ? "batch1" : "missing",
-          hint: isBatch1 ? "Done in Batch 1 (.webp)" : `STILL NEEDED — Priority ${p} visual #${i}`
-        });
-      }
-    }
+    const EXISTING_SOUNDS = [
+      "p1-money.mp3",
+      "p3-husky.mp3",
+      "p4-1up.mp3",
+      "p5-alarm.mp3",
+      "p6-alert.mp3",
+      "p10-levelup.mp3"
+    ];
 
-    const PRIORITY_SEARCH_HINTS = {
-      1: "money payday celebration",
-      2: "retro arcade game",
-      3: "husky dog confused",
-      4: "level up power up 1up",
-      5: "alarm clock urgent wake up",
-      6: "warning alert error",
-      7: "record scratch stop",
-      8: "bruh facepalm disappointed",
-      9: "phone ringing call",
-      10: "mission passed victory"
+    const state = {
+      visualItems: [],
+      audioItems: [],
+      selectedVisualId: null,
+      selectedAudioId: null,
+      queue: []
     };
 
-    const queuedFiles = {}; // { slotId: { folder, baseName, ext, filename, blob, url, size } }
-    let showMissingOnly = false;
-    const MAX_VISUAL_BYTES = 3 * 1024 * 1024; // 3 MB
-
-    // Helpers
-    function formatKB(bytes) {
-      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-      return Math.round(bytes / 1024) + " KB";
+    function slugify(str) {
+      return (str || "untitled")
+        .toLowerCase()
+        .replace(/\.[a-z0-9]+$/i, "")
+        .replace(/^p\d{1,2}-\d{1,2}-/, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "clip";
     }
 
-    function getExtension(filename, fallbackExt) {
-      const m = (filename || "").toLowerCase().match(/\.([a-z0-9]+)$/);
-      return m ? m[1] : fallbackExt;
+    function getExt(filename, fallback) {
+      const m = (filename || "").match(/\.([a-z0-9]+)$/i);
+      return m ? m[1].toLowerCase() : fallback;
     }
 
-    function setGlobalStatus(msg) {
-      document.getElementById("globalStatus").textContent = msg;
+    function getCurrentPriority() {
+      const id = document.getElementById("priority-select").value;
+      return PRIORITIES.find(p => p.id === id) || PRIORITIES[0];
     }
 
-    function updateCounters() {
-      const totalQueued = Object.keys(queuedFiles).length;
-      const missingAudio = AUDIO_SLOTS.filter(s => s.status === "missing" && !queuedFiles[s.id]).length;
-      const missingVisual = VISUAL_SLOTS.filter(s => s.status === "missing" && !queuedFiles[s.id]).length;
-      document.getElementById("missingCountBadge").textContent = `Missing: ${missingAudio + missingVisual} slots`;
-      document.getElementById("queuedCountBadge").textContent = `Queued for ZIP: ${totalQueued}`;
-      const zipBtn = document.getElementById("downloadZipBtn");
-      zipBtn.disabled = totalQueued === 0;
-      zipBtn.textContent = `Download GitHub ZIP (${totalQueued} file${totalQueued === 1 ? "" : "s"})`;
+    function buildTargetName(slug, ext) {
+      const p = getCurrentPriority();
+      const slot = Math.max(1, parseInt(document.getElementById("slot-input").value, 10) || 1);
+      const clean = slugify(slug);
+      return `${p.id}-${slot}-${clean}.${ext}`;
     }
 
-    function assignFileToSlot(slotId, folder, blob, originalName, fallbackExt) {
-      const ext = getExtension(originalName, fallbackExt).toLowerCase();
-      const safeBase = slotId.toLowerCase().replace(/[^a-z0-9-]/g, "-");
-      const filename = `${safeBase}.${ext}`;
-      if (queuedFiles[slotId]?.url) URL.revokeObjectURL(queuedFiles[slotId].url);
-      const url = URL.createObjectURL(blob);
-      queuedFiles[slotId] = { folder, baseName: safeBase, ext, filename, blob, url, size: blob.size };
-      setGlobalStatus(`Queued ${folder}/${filename} (${formatKB(blob.size)})`);
-      renderGrids();
-      updateCounters();
+    function init() {
+      const sel = document.getElementById("priority-select");
+      sel.innerHTML = PRIORITIES.map(p => `<option value="${p.id}">Rank #${p.rank} (${p.id}) — ${p.title}</option>`).join("");
+
+      const existing = document.getElementById("existing-sounds-list");
+      existing.innerHTML = EXISTING_SOUNDS.map(f => `<span class="badge badge-repo" style="font-size:0.8rem;padding:5px 10px;text-transform:none;">sounds/${f}</span>`).join("");
+
+      onPriorityChange();
+      setupDropZone("visual-drop-zone", handleVisualFiles);
+      setupDropZone("audio-drop-zone", handleAudioFiles);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") {
+          const isVisual = document.getElementById("panel-visual").classList.contains("active");
+          if (isVisual && state.selectedVisualId) {
+            e.preventDefault();
+            confirmSelected("visual");
+          } else if (!isVisual && document.getElementById("panel-audio").classList.contains("active") && state.selectedAudioId) {
+            e.preventDefault();
+            confirmSelected("audio");
+          }
+        }
+      });
     }
 
-    function removeSlotFile(slotId) {
-      if (queuedFiles[slotId]?.url) URL.revokeObjectURL(queuedFiles[slotId].url);
-      delete queuedFiles[slotId];
-      renderGrids();
-      updateCounters();
+    function setupDropZone(id, handler) {
+      const el = document.getElementById(id);
+      el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("dragover"); });
+      el.addEventListener("dragleave", () => el.classList.remove("dragover"));
+      el.addEventListener("drop", e => {
+        e.preventDefault();
+        el.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files.length) handler(e.dataTransfer.files);
+      });
     }
 
-    function buildSlotCard(slot, folder, acceptAttr, fallbackExt) {
-      const q = queuedFiles[slot.id];
-      const card = document.createElement("div");
-      card.className = "slot-card " + (q ? "filled" : (slot.status === "missing" ? "missing" : "done-batch1"));
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`panel-${tab}`).classList.add("active");
+      if (tab === "manifest") renderQueue();
+    }
 
-      const isOverLimit = q && folder === "memes" && q.size > MAX_VISUAL_BYTES;
-      const pillHtml = q
-        ? (isOverLimit ? `<span class="pill over">&gt;3 MB</span>` : `<span class="pill queued">Queued</span>`)
-        : (slot.status === "missing"
-            ? `<span class="pill missing">Missing</span>`
-            : `<span class="pill batch1">Batch 1</span>`);
+    function onPriorityChange() {
+      const p = getCurrentPriority();
+      document.getElementById("priority-desc").textContent = p.title;
 
-      card.innerHTML = `
-        <div class="slot-top">
-          <span class="slot-name">${q ? q.filename : slot.label}</span>
-          ${pillHtml}
-        </div>
-        <div class="slot-meta">${q ? `${folder}/${q.filename} • ${formatKB(q.size)}` : slot.hint}</div>
-        <div class="preview-box"></div>
-        <div class="slot-actions">
-          <label class="file-label">
-            Choose File
-            <input type="file" accept="${acceptAttr}" />
-          </label>
-          ${q ? `<button class="danger remove-btn" type="button">Remove</button>` : ""}
-        </div>
+      const vLinks = document.getElementById("visual-search-links");
+      const vq = encodeURIComponent(p.imgQuery);
+      vLinks.innerHTML = `
+        <a class="link-btn" target="_blank" href="https://giphy.com/search/${vq}">Search GIPHY</a>
+        <a class="link-btn" target="_blank" href="https://tenor.com/search/${vq}-gifs">Search Tenor</a>
       `;
 
-      if (q) {
-        const preview = card.querySelector(".preview-box");
-        if (folder === "memes") {
-          const img = document.createElement("img");
-          img.src = q.url;
-          img.alt = q.filename;
-          preview.appendChild(img);
-        } else {
-          const audio = document.createElement("audio");
-          audio.controls = true;
-          audio.src = q.url;
-          preview.appendChild(audio);
-        }
-        card.querySelector(".remove-btn").addEventListener("click", () => removeSlotFile(slot.id));
-      }
-
-      const fileInput = card.querySelector('input[type="file"]');
-      fileInput.addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (file) assignFileToSlot(slot.id, folder, file, file.name, fallbackExt);
-      });
-
-      card.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        card.classList.add("dragover");
-      });
-      card.addEventListener("dragleave", () => card.classList.remove("dragover"));
-      card.addEventListener("drop", (e) => {
-        e.preventDefault();
-        card.classList.remove("dragover");
-        const file = e.dataTransfer.files[0];
-        if (file) assignFileToSlot(slot.id, folder, file, file.name, fallbackExt);
-      });
-
-      return card;
+      const aLinks = document.getElementById("audio-search-links");
+      const aq = encodeURIComponent(p.sndQuery);
+      aLinks.innerHTML = `
+        <a class="link-btn" target="_blank" href="https://www.myinstants.com/en/search/?name=${aq}">Search MyInstants</a>
+        <a class="link-btn" target="_blank" href="https://freesound.org/search/?q=${aq}">Search Freesound</a>
+        <a class="link-btn" target="_blank" href="https://pixabay.com/sound-effects/search/${aq}/">Search Pixabay SFX</a>
+      `;
+      updateConfirmPreviews();
     }
 
-    function renderGrids() {
-      const audioGrid = document.getElementById("audioGrid");
-      const visualGrid = document.getElementById("visualGrid");
-      audioGrid.innerHTML = "";
-      visualGrid.innerHTML = "";
-
-      AUDIO_SLOTS
-        .filter(s => !showMissingOnly || s.status === "missing" || queuedFiles[s.id])
-        .forEach(s => audioGrid.appendChild(buildSlotCard(s, "sounds", "audio/*,.mp3,.wav,.ogg", "mp3")));
-
-      VISUAL_SLOTS
-        .filter(s => !showMissingOnly || s.status === "missing" || queuedFiles[s.id])
-        .forEach(s => visualGrid.appendChild(buildSlotCard(s, "memes", "image/*,.gif,.webp,.png,.jpg,.jpeg", "webp")));
-    }
-
-    // Populate GIPHY target slot dropdown
-    const targetSelect = document.getElementById("targetVisualSlot");
-    VISUAL_SLOTS.forEach(s => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = s.status === "missing" ? `${s.id} (MISSING)` : `${s.id} (Batch 1)`;
-      targetSelect.appendChild(opt);
-    });
-    targetSelect.value = "p5-1";
-    document.getElementById("giphyQuery").value = PRIORITY_SEARCH_HINTS[5];
-
-    targetSelect.addEventListener("change", () => {
-      const pNum = parseInt(targetSelect.value.split("-")[0].replace("p", ""), 10);
-      if (PRIORITY_SEARCH_HINTS[pNum]) {
-        document.getElementById("giphyQuery").value = PRIORITY_SEARCH_HINTS[pNum];
-      }
-    });
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    // API Key storage
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    apiKeyInput.value = localStorage.getItem("cupe503_giphy_key") || "";
-    document.getElementById("saveKeyBtn").addEventListener("click", () => {
-      localStorage.setItem("cupe503_giphy_key", apiKeyInput.value.trim());
-      setGlobalStatus("GIPHY API key saved locally in this browser.");
-    });
-
-    // GIPHY Search
-    document.getElementById("searchGiphyBtn").addEventListener("click", async () => {
-      const key = apiKeyInput.value.trim();
-      const q = document.getElementById("giphyQuery").value.trim();
-      const statusEl = document.getElementById("giphyStatus");
-      const resultsEl = document.getElementById("giphyResults");
-      resultsEl.innerHTML = "";
-
-      if (!key) {
-        statusEl.textContent = "Enter your free GIPHY API key first (or switch to Tab 2 to drag & drop local files).";
-        return;
-      }
-      if (!q) {
-        statusEl.textContent = "Enter a search term.";
-        return;
-      }
-
-      statusEl.textContent = "Searching GIPHY...";
-      try {
-        const url = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=16&rating=pg-13`;
-        const resp = await fetch(url);
-        const data = await resp.json();
-        if (!resp.ok || !Array.isArray(data.data)) {
-          statusEl.textContent = "GIPHY API error — check your API key and try again.";
-          return;
-        }
-        if (data.data.length === 0) {
-          statusEl.textContent = "No GIFs found for that query.";
-          return;
-        }
-        statusEl.textContent = `Showing ${data.data.length} results. Click any GIF to assign it to ${targetSelect.value}.`;
-        data.data.forEach(item => {
-          const previewUrl = item.images?.fixed_width?.url || item.images?.original?.url;
-          const fullUrl = item.images?.downsized_medium?.url || item.images?.original?.url || previewUrl;
-          const card = document.createElement("div");
-          card.className = "giphy-card";
-          card.innerHTML = `<img src="${previewUrl}" alt="${item.title || "GIF"}" loading="lazy" /><div class="cap">${item.title || "GIF"}</div>`;
-          card.addEventListener("click", async () => {
-            const slotId = targetSelect.value;
-            statusEl.textContent = `Downloading GIF into ${slotId}...`;
-            try {
-              const gifResp = await fetch(fullUrl);
-              const blob = await gifResp.blob();
-              assignFileToSlot(slotId, "memes", blob, `${slotId}.gif`, "gif");
-              statusEl.textContent = `Saved into ${slotId}.gif (${formatKB(blob.size)})! Switch to Tab 2 to review or export ZIP.`;
-              // Auto-advance dropdown to next missing visual slot
-              const nextMissing = VISUAL_SLOTS.find(s => s.status === "missing" && !queuedFiles[s.id]);
-              if (nextMissing) targetSelect.value = nextMissing.id;
-            } catch (err) {
-              statusEl.textContent = "Download failed (browser CORS or network error).";
-            }
-          });
-          resultsEl.appendChild(card);
+    function handleVisualFiles(files) {
+      Array.from(files).forEach(file => {
+        const id = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        const url = URL.createObjectURL(file);
+        state.visualItems.push({
+          id,
+          file,
+          origName: file.name,
+          ext: getExt(file.name, "webp"),
+          slug: slugify(file.name),
+          url,
+          confirmed: false
         });
-      } catch (err) {
-        statusEl.textContent = "Could not reach GIPHY API. Check your connection.";
-      }
-    });
-
-    // Dropzone controls
-    document.getElementById("toggleMissingBtn").addEventListener("click", (e) => {
-      showMissingOnly = !showMissingOnly;
-      e.target.textContent = showMissingOnly ? "Filter: Missing Only" : "Filter: Show All";
-      renderGrids();
-    });
-
-    document.getElementById("clearQueuedBtn").addEventListener("click", () => {
-      Object.keys(queuedFiles).forEach(removeSlotFile);
-      setGlobalStatus("Cleared all queued files.");
-    });
-
-    // Export GitHub ZIP
-    document.getElementById("downloadZipBtn").addEventListener("click", async () => {
-      const entries = Object.values(queuedFiles);
-      if (entries.length === 0) return;
-      setGlobalStatus("Building GitHub ZIP...");
-      const zip = new JSZip();
-      entries.forEach(item => {
-        zip.folder(item.folder).file(item.filename, item.blob);
       });
-      const zipBlob = await zip.generateAsync({ type: "blob" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(zipBlob);
-      a.download = "cupe503-assets-github.zip";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      setGlobalStatus(`Downloaded cupe503-assets-github.zip with ${entries.length} file(s).`);
-    });
+      renderVisualGrid();
+    }
 
-    // Initial render
-    renderGrids();
-    updateCounters();
+    function handleAudioFiles(files) {
+      Array.from(files).forEach(file => {
+        const id = "a-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        const url = URL.createObjectURL(file);
+        state.audioItems.push({
+          id,
+          file,
+          origName: file.name,
+          ext: getExt(file.name, "mp3"),
+          slug: slugify(file.name),
+          url,
+          confirmed: false
+        });
+      });
+      renderAudioGrid();
+    }
+
+    function renderVisualGrid() {
+      const grid = document.getElementById("visual-staging-grid");
+      grid.innerHTML = state.visualItems.map(item => {
+        const cls = ["item-card", item.id === state.selectedVisualId ? "selected" : "", item.confirmed ? "confirmed" : ""].join(" ");
+        const badge = item.confirmed
+          ? `<span class="badge badge-added">✓ Added</span>`
+          : (item.id === state.selectedVisualId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
+        return `
+          <div class="${cls}" onclick="selectItem('visual', '${item.id}')">
+            ${badge}
+            <img src="${item.url}" alt="${item.origName}" />
+            <div style="font-weight:600;font-size:0.86rem;word-break:break-all;">${item.origName}</div>
+            <div class="muted">${item.confirmed ? item.finalName : "Click to select"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAudioGrid() {
+      const grid = document.getElementById("audio-staging-grid");
+      grid.innerHTML = state.audioItems.map(item => {
+        const cls = ["item-card", item.id === state.selectedAudioId ? "selected" : "", item.confirmed ? "confirmed" : ""].join(" ");
+        const badge = item.confirmed
+          ? `<span class="badge badge-added">✓ Added</span>`
+          : (item.id === state.selectedAudioId ? `<span class="badge badge-selected">Selected — Press Enter</span>` : "");
+        return `
+          <div class="${cls}" onclick="selectItem('audio', '${item.id}')">
+            ${badge}
+            <div style="font-weight:600;font-size:0.9rem;word-break:break-all;">🔊 ${item.origName}</div>
+            <audio controls src="${item.url}" onclick="event.stopPropagation()"></audio>
+            <div class="muted">${item.confirmed ? item.finalName : "Click to select & rename"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectItem(kind, id) {
+      if (kind === "visual") {
+        state.selectedVisualId = id;
+        const item = state.visualItems.find(i => i.id === id);
+        if (item) {
+          document.getElementById("visual-slug-input").value = item.slug;
+          document.getElementById("visual-confirm-bar").classList.add("visible");
+        }
+        renderVisualGrid();
+      } else {
+        state.selectedAudioId = id;
+        const item = state.audioItems.find(i => i.id === id);
+        if (item) {
+          document.getElementById("audio-slug-input").value = item.slug;
+          document.getElementById("audio-confirm-bar").classList.add("visible");
+        }
+        renderAudioGrid();
+      }
+      updateConfirmPreviews();
+    }
+
+    function clearSelection(kind) {
+      if (kind === "visual") {
+        state.selectedVisualId = null;
+        document.getElementById("visual-confirm-bar").classList.remove("visible");
+        renderVisualGrid();
+      } else {
+        state.selectedAudioId = null;
+        document.getElementById("audio-confirm-bar").classList.remove("visible");
+        renderAudioGrid();
+      }
+    }
+
+    function updateConfirmPreviews() {
+      if (state.selectedVisualId) {
+        const item = state.visualItems.find(i => i.id === state.selectedVisualId);
+        const slug = document.getElementById("visual-slug-input").value;
+        if (item) document.getElementById("visual-preview-name").textContent = "memes/" + buildTargetName(slug, item.ext);
+      }
+      if (state.selectedAudioId) {
+        const item = state.audioItems.find(i => i.id === state.selectedAudioId);
+        const slug = document.getElementById("audio-slug-input").value;
+        if (item) document.getElementById("audio-preview-name").textContent = "sounds/" + buildTargetName(slug, item.ext);
+      }
+    }
+
+    function confirmSelected(kind) {
+      const p = getCurrentPriority();
+      const slot = Math.max(1, parseInt(document.getElementById("slot-input").value, 10) || 1);
+      if (kind === "visual" && state.selectedVisualId) {
+        const item = state.visualItems.find(i => i.id === state.selectedVisualId);
+        const slug = slugify(document.getElementById("visual-slug-input").value);
+        const finalName = buildTargetName(slug, item.ext);
+        item.slug = slug;
+        item.finalName = finalName;
+        item.confirmed = true;
+        state.queue.push({ type: "visual", priority: p.id, slot, path: `memes/${finalName}`, original: item.origName });
+        showToast(`✓ Added memes/${finalName}`);
+        renderVisualGrid();
+      } else if (kind === "audio" && state.selectedAudioId) {
+        const item = state.audioItems.find(i => i.id === state.selectedAudioId);
+        const slug = slugify(document.getElementById("audio-slug-input").value);
+        const finalName = buildTargetName(slug, item.ext);
+        item.slug = slug;
+        item.finalName = finalName;
+        item.confirmed = true;
+        state.queue.push({ type: "audio", priority: p.id, slot, path: `sounds/${finalName}`, original: item.origName });
+        showToast(`✓ Added sounds/${finalName}`);
+        renderAudioGrid();
+      }
+      document.getElementById("queue-count").textContent = state.queue.length;
+      renderQueue();
+    }
+
+    function downloadSelected(kind) {
+      const list = kind === "visual" ? state.visualItems : state.audioItems;
+      const selId = kind === "visual" ? state.selectedVisualId : state.selectedAudioId;
+      const slugId = kind === "visual" ? "visual-slug-input" : "audio-slug-input";
+      const item = list.find(i => i.id === selId);
+      if (!item) return;
+      const finalName = buildTargetName(document.getElementById(slugId).value, item.ext);
+      const a = document.createElement("a");
+      a.href = item.url;
+      a.download = finalName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`⬇ Downloading ${finalName}`);
+    }
+
+    function renderQueue() {
+      const list = document.getElementById("queue-list");
+      list.innerHTML = state.queue.length
+        ? state.queue.map((q, idx) => `
+            <div class="queue-item">
+              <div>
+                <strong>${q.type === "visual" ? "🖼️" : "🔊"} ${q.path}</strong>
+                <div class="muted">From: ${q.original} (${q.priority} slot ${q.slot})</div>
+              </div>
+              <button type="button" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;" onclick="removeQueue(${idx})">Remove</button>
+            </div>
+          `).join("")
+        : `<p class="muted">No items confirmed yet. Select a meme or audio clip and press <strong>Enter / Confirm &amp; Add</strong>.</p>`;
+      document.getElementById("manifest-preview").textContent = JSON.stringify(state.queue, null, 2);
+      document.getElementById("queue-count").textContent = state.queue.length;
+    }
+
+    function removeQueue(idx) {
+      state.queue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function clearQueue() {
+      state.queue = [];
+      renderQueue();
+    }
+
+    function copyManifest() {
+      navigator.clipboard.writeText(JSON.stringify(state.queue, null, 2))
+        .then(() => showToast("📋 Manifest copied to clipboard!"))
+        .catch(() => showToast("Select and copy from the box below."));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    init();
   </script>
 </body>
 </html>
